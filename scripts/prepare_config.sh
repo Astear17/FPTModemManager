@@ -9,12 +9,9 @@ if [[ -n "${MODEM_PASSWORD:-}" ]]; then
   printf '%s' "$MODEM_PASSWORD" > "$password_file"
 elif [[ ! -f "$password_file" ]]; then
   : > "$password_file"
-  echo 'WARNING: MODEM_PASSWORD is unset; the app will ask for a password at first launch.' >&2
+  echo 'WARNING: MODEM_PASSWORD is unset; Phase 1 does not implement runtime credential entry yet.' >&2
 fi
-if git ls-files --error-unmatch "$password_file" >/dev/null 2>&1; then
-  echo 'Refusing to build: modem_password.txt is tracked by git.' >&2
-  exit 1
-fi
+python3 scripts/secret_guard.py
 if ! git check-ignore -q "$password_file"; then
   echo 'Refusing to build: modem_password.txt is not gitignored.' >&2
   exit 1

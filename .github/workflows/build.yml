@@ -20,10 +20,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git ls-files --error-unmatch Config/modem_password.txt >/dev/null 2>&1; then
-            echo 'Secret file is tracked by git.' >&2
-            exit 1
-          fi
           git check-ignore -q Config/modem_password.txt
       - name: Prepare password resource
         shell: bash

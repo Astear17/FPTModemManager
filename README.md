@@ -10,6 +10,6 @@ CI uses the runner's default Xcode and uploads the unsigned IPA as an Actions ar
 
 ## Password resource
 
-`Config/modem_password.txt` is ignored by git. CI creates it from the `MODEM_PASSWORD` repository secret when set, or as an empty resource when unset. Phase 1 does not yet use it to log in. Never commit the file. An IPA built with a nonempty password resource **contains that password**. Use a private fork, keep Actions artifacts private, and never share that IPA.
+`Config/modem_password.txt` is ignored by git. CI creates it from the `MODEM_PASSWORD` repository secret when set, or as an empty resource when unset. Phase 1 only prepares this optional resource. Runtime credential loading, Keychain storage, and the login screen are not implemented yet; they are planned for Phase 2. Never commit the file. An IPA built with a nonempty password resource **contains that password**. Use a private repository and private Actions artifacts, and never share that IPA.
 
 The app will use local network access in later phases. Certificate trust handling is not yet implemented; no global TLS exception is present.
