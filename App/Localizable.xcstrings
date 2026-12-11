@@ -1,0 +1,12 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Coming soon": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Sắp ra mắt" } } } },
+    "Dashboard": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Tổng quan" } } } },
+    "Devices": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị" } } } },
+    "Logs": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Nhật ký" } } } },
+    "Settings": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Cài đặt" } } } },
+    "NSLocalNetworkUsageDescription": { "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Connect to your modem on the local network to display its status." } }, "vi": { "stringUnit": { "state": "translated", "value": "Kết nối với modem trong mạng nội bộ để hiển thị trạng thái." } } } }
+  },
+  "version": "1.0"
+}
