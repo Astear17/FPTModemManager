@@ -1,3 +1,4 @@
+
 import SwiftUI
 import ModemCore
 
@@ -43,26 +44,30 @@ private struct CredentialSetupView: View {
     @State private var username = ""
     @State private var password = ""
     @State private var errorMessage = ""
+    @FocusState private var focusedField: Field?
+    private enum Field { case username, password }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section("Connect to your modem") {
                     TextField("Modem username", text: $username)
+                        .textContentType(.username)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .focused($focusedField, equals: .username)
+                        .submitLabel(.next)
+                        .onSubmit { focusedField = .password }
                     SecureField("Web login password", text: $password)
-                    if !errorMessage.isEmpty {
-                        Text(errorMessage).foregroundStyle(.red)
-                    }
-                    Button("Save credentials") {
-                        do {
-                            try credentials.save(username: username, password: password)
-                        } catch {
-                            errorMessage = "Enter both username and password."
-                        }
-                    }
-                    .disabled(username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty)
+                        .textContentType(.password)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($focusedField, equals: .password)
+                        .submitLabel(.done)
+                        .onSubmit(saveCredentials)
+                    if !errorMessage.isEmpty { Text(errorMessage).foregroundStyle(.red) }
+                    Button("Save credentials", action: saveCredentials)
+                        .disabled(username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty)
                 }
                 Section {
                     Text("Credentials are stored in this device’s Keychain. TLS certificate approval, if required by the modem, is handled separately when you connect.")
@@ -76,6 +81,23 @@ private struct CredentialSetupView: View {
                 username = credentials.username
                 password = credentials.password
             }
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { focusedField = nil }
+                }
+            }
+        }
+    }
+
+    private func saveCredentials() {
+        do {
+            try credentials.save(username: username, password: password)
+            errorMessage = ""
+            password = ""
+            focusedField = nil
+        } catch {
+            errorMessage = "Credentials could not be saved securely. Try again."
         }
     }
 }

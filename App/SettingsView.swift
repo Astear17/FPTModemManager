@@ -1,3 +1,4 @@
+
 import SwiftUI
 import ModemCore
 
@@ -7,7 +8,8 @@ struct SettingsView: View {
     @State private var password = ""
     @State private var message = ""
     @State private var confirmsClearTrust = false
-
+    @FocusState private var focusedField: Field?
+    private enum Field { case username, password }
     private let tlsTrust = TLSTrust(modemHost: "192.168.1.1")
 
     var body: some View {
@@ -15,22 +17,22 @@ struct SettingsView: View {
             Form {
                 Section("Modem credentials") {
                     TextField("Modem username", text: $username)
+                        .textContentType(.username)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                        .focused($focusedField, equals: .username)
+                        .submitLabel(.next)
+                        .onSubmit { focusedField = .password }
                     SecureField("Web login password", text: $password)
-                    Button("Save credentials") {
-                        do {
-                            try credentials.save(username: username, password: password)
-                            message = "Credentials saved securely."
-                        } catch {
-                            message = "Enter both username and password."
-                        }
-                    }
-                    if !message.isEmpty {
-                        Text(message).font(.footnote).foregroundStyle(.secondary)
-                    }
+                        .textContentType(.newPassword)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($focusedField, equals: .password)
+                        .submitLabel(.done)
+                        .onSubmit(saveCredentials)
+                    Button("Save credentials", action: saveCredentials)
+                    if !message.isEmpty { Text(message).font(.footnote).foregroundStyle(.secondary) }
                 }
-
                 Section("Connection security") {
                     Button("Reset trusted modem certificate", role: .destructive) {
                         confirmsClearTrust = true
@@ -39,7 +41,6 @@ struct SettingsView: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
-
                 Section("About") {
                     LabeledContent("App", value: "FPT MM")
                     Text("Unofficial project. Not affiliated with or endorsed by FPT.")
@@ -49,9 +50,15 @@ struct SettingsView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Settings")
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") { focusedField = nil }
+                }
+            }
             .onAppear {
                 username = credentials.username
-                password = credentials.password
+                password = ""
             }
             .confirmationDialog("Reset the modem certificate pin?", isPresented: $confirmsClearTrust) {
                 Button("Reset certificate", role: .destructive) {
@@ -62,6 +69,17 @@ struct SettingsView: View {
             } message: {
                 Text("The next connection may require reviewing and approving the modem certificate again.")
             }
+        }
+    }
+
+    private func saveCredentials() {
+        do {
+            try credentials.save(username: username, password: password)
+            password = ""
+            message = "Credentials saved securely."
+            focusedField = nil
+        } catch {
+            message = "Could not save credentials securely. Try again."
         }
     }
 }

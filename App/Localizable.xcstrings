@@ -21,6 +21,12 @@
     "Dashboard": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Tổng quan" } } } },
     "Devices": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị" } } } },
     "Logs": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Nhật ký" } } } },
+    "Not checked": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Chưa kiểm tra" } } } },
+    "Checking…": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Đang kiểm tra…" } } } },
+    "Checking connection…": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Đang kiểm tra kết nối…" } } } },
+    "Confirm one login retry…": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Xác nhận thử đăng nhập lại một lần…" } } } },
+    "Diagnostics copied": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Đã sao chép thông tin chẩn đoán" } } } },
+    "Done": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Xong" } } } },
     "Coming soon": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Sắp ra mắt" } } } }
   },
   "version": "1.0"

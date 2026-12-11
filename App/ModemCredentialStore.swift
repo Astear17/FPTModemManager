@@ -1,3 +1,4 @@
+
 import Foundation
 import Security
 import Combine
@@ -15,8 +16,12 @@ final class ModemCredentialStore: ObservableObject {
         username = read(account: usernameAccount) ?? ""
         password = read(account: passwordAccount) ?? ""
         if password.isEmpty, let bundled = bundledPassword(), !bundled.isEmpty {
-            try? write(bundled, account: passwordAccount)
-            password = bundled
+            do {
+                try write(bundled, account: passwordAccount)
+                password = bundled
+            } catch {
+                password = ""
+            }
         }
     }
 
@@ -92,6 +97,4 @@ final class ModemCredentialStore: ObservableObject {
     }
 }
 
-private enum CredentialStoreError: Error {
-    case missingCredentials
-}
+private enum CredentialStoreError: Error { case missingCredentials }
