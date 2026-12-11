@@ -22,7 +22,7 @@ private struct RootView: View {
                 TabView {
                     DiagnosticsView(credentials: credentials)
                         .tabItem { Label("Diagnostics", systemImage: "network") }
-                    FoundationScreen(title: "Dashboard", symbol: "gauge")
+                    DashboardView()
                         .tabItem { Label("Dashboard", systemImage: "gauge") }
                     FoundationScreen(title: "Devices", symbol: "laptopcomputer.and.iphone")
                         .tabItem { Label("Devices", systemImage: "laptopcomputer.and.iphone") }
