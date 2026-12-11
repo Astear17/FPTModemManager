@@ -109,13 +109,39 @@ final class CoreSecurityTests: XCTestCase {
         XCTAssertFalse(page.variables.values.contains("fake-password"))
     }
 
-    func testPageProbeDoesNotTreatHTTPResponseAsAuthentication() {
+    func testReadOnlyPageProbeKeepsAuthenticationUnverified() {
         let date = Date(timeIntervalSince1970: 1_700_000_000)
-        let available = ModemPageProbe(statusCode: 200, receivedAt: date)
-        let unauthorized = ModemPageProbe(statusCode: 401, receivedAt: date)
+        let available = ModemPageProbe(statusCode: 200, receivedAt: date, responseBody: "<script>model_name='fake'</script>")
+        let unauthorized = ModemPageProbe(statusCode: 401, receivedAt: date, responseBody: "")
+        let loginPage = ModemPageProbe(statusCode: 200, receivedAt: date, responseBody: "<html><head><title>login</title><script src='sha256.js'></script></head><body><form name='configform'></form></body></html>")
         XCTAssertTrue(available.isSuccessful)
         XCTAssertFalse(unauthorized.isSuccessful)
+        XCTAssertFalse(loginPage.isSuccessful)
+        XCTAssertTrue(loginPage.isLoginPage)
+        XCTAssertEqual(available.authentication, .unverified)
+        XCTAssertEqual(unauthorized.authentication, .unverified)
+        XCTAssertEqual(loginPage.authentication, .unverified)
         XCTAssertEqual(available.receivedAt, date)
+    }
+
+    func testPreviousLoginFailureDoesNotBlockManualReadOnlyRefresh() async throws {
+        let suite = "ReadOnlyProbeTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var guarder = LoginGuard(defaults: defaults, key: "failed")
+        guarder.recordFailure()
+        XCTAssertEqual(guarder.begin(), .blocked)
+
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let service = ModemPageProbeService(fetchProbe: {
+            ModemPageProbe(statusCode: 200, receivedAt: date, responseBody: "<script>model_name='fake'</script>")
+        })
+        let first = try await service.refresh()
+        let second = try await service.refresh()
+        XCTAssertTrue(first.isSuccessful)
+        XCTAssertTrue(second.isSuccessful)
+        XCTAssertEqual(first.authentication, .unverified)
+        XCTAssertEqual(second.authentication, .unverified)
     }
 
     func testGBKDecoder() {
