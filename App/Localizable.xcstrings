@@ -3,7 +3,6 @@
   "strings": {
     "Diagnostics": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Chẩn đoán" } } } },
     "Connection diagnostics": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Chẩn đoán kết nối" } } } },
-    "Credentials": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Thông tin đăng nhập" } } } },
     "Modem reachability": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Khả năng kết nối modem" } } } },
     "TLS trust": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Tin cậy TLS" } } } },
     "Authentication": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Xác thực" } } } },
@@ -12,15 +11,17 @@
     "Copy redacted diagnostics": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Sao chép chẩn đoán đã ẩn dữ liệu nhạy cảm" } } } },
     "Modem username": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Tên đăng nhập modem" } } } },
     "Web login password": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Mật khẩu đăng nhập web" } } } },
-    "Certificate approval required": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Cần xác nhận chứng thư" } } } },
-    "Trust this certificate for this modem": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Tin cậy chứng thư này cho modem" } } } },
-    "Confirm retry": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Xác nhận thử lại" } } } },
-    "Coming soon": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Sắp ra mắt" } } } },
+    "Connect to your modem": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Kết nối modem" } } } },
+    "Save credentials": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Lưu thông tin đăng nhập" } } } },
+    "Settings": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Cài đặt" } } } },
+    "Modem credentials": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Thông tin đăng nhập modem" } } } },
+    "Connection security": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Bảo mật kết nối" } } } },
+    "Reset trusted modem certificate": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Đặt lại chứng thư modem đã tin cậy" } } } },
+    "About": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Giới thiệu" } } } },
     "Dashboard": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Tổng quan" } } } },
     "Devices": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị" } } } },
     "Logs": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Nhật ký" } } } },
-    "Settings": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Cài đặt" } } } },
-    "NSLocalNetworkUsageDescription": { "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Connect to your modem on the local network to display its status." } }, "vi": { "stringUnit": { "state": "translated", "value": "Kết nối với modem trong mạng nội bộ để hiển thị trạng thái." } } } }
+    "Coming soon": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Sắp ra mắt" } } } }
   },
   "version": "1.0"
 }

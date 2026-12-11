@@ -35,7 +35,7 @@ jobs:
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: fpt-modem-manager-unsigned-${{ github.sha }}
+          name: FPT-MM-unsigned-${{ github.sha }}
           path: artifacts/
           if-no-files-found: error
           retention-days: 7

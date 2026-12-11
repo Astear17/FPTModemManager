@@ -9,7 +9,7 @@ if [[ -n "${MODEM_PASSWORD:-}" ]]; then
   printf '%s' "$MODEM_PASSWORD" > "$password_file"
 elif [[ ! -f "$password_file" ]]; then
   : > "$password_file"
-  echo 'WARNING: MODEM_PASSWORD is unset; Phase 1 does not implement runtime credential entry yet.' >&2
+  echo 'WARNING: MODEM_PASSWORD is unset; the app will ask for credentials on first launch.' >&2
 fi
 python3 scripts/secret_guard.py
 if ! git check-ignore -q "$password_file"; then

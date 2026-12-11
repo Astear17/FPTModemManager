@@ -3,17 +3,23 @@
 ## Phase 1
 
 - The app and the local `ModemCore` package share one repository. XcodeGen links the package by local path, while `swift test` validates the package independently.
-- `prepare_config.sh` creates an empty ignored password resource when no secret is configured, keeping XcodeGen's resource list deterministic. A later phase will import a nonempty resource into Keychain at first launch.
-- The app has placeholder tabs only. No modem requests or credential handling are implemented in Phase 1.
-- The build follows EyeRest's generic iOS device, disabled signing, `Payload/*.app` IPA packaging, and Info.plist validation. It uses the runner's default Xcode instead of EyeRest's pinned version, per this project's brief.
+- `prepare_config.sh` creates an empty ignored password resource when no secret is configured, keeping XcodeGen's resource list deterministic.
+- The build follows the generic iOS device, disabled signing, `Payload/*.app` IPA packaging, and Info.plist validation. It uses the runner's default Xcode.
 - No app transport security exception is added until testing shows one is needed.
-- The Phase 1 secret guard scans tracked files in the current working tree for the configured password, sourced from `MODEM_PASSWORD` or the ignored local password file. It does not scan prior Git history.
 
 ## Phase 2
 
-- The JavaScript parser scans only `<script>` blocks and never evaluates JavaScript. It returns scalar values and raw array literals; sensitive-key assignments are masked before entering a snapshot.
-- `ModemHTTPClient` exposes one request operation, `get`, and rejects any host other than `192.168.1.1` and any endpoint outside the observed allowlist. Request bodies cannot be supplied.
+- The JavaScript parser scans only `<script>` blocks and never evaluates JavaScript. Sensitive-key assignments are masked before entering a snapshot.
+- `ModemHTTPClient` exposes one request operation, `get`, and rejects any host other than `192.168.1.1` and any endpoint outside the observed allowlist.
 - The cookie SHA-256 scheme is a replaceable `AuthStrategy` hypothesis. Network failures do not count as failed credentials and do not trigger login retries.
-- TLS checks system trust first. A failed system evaluation is blocked for user review; a confirmed leaf DER is stored in Keychain for only the modem host. Any later DER change is blocked.
-- `LogTailDiff` compares unknown log text without assuming a grammar; no live polling engine or log screen is included in this phase.
+- TLS checks system trust first. If it fails, explicit user approval is required before a host-scoped leaf DER pin is stored in Keychain. Later connections require an exact DER match.
 - Synthetic fixtures contain fake values only. `sanitize_har.py` loads response content in memory, redacts before writing, and never writes raw HAR bodies.
+
+## Phase 2.1 – App readiness
+
+- First launch collects only modem username and password. Both are stored in Keychain; the optional bundled password resource is imported once and never copied to UserDefaults or logs.
+- Certificate approval is deliberately not part of first-run setup. It is deferred until the owner explicitly runs Diagnostics and iOS system trust has failed. Explicit TOFU approval remains mandatory for an untrusted modem certificate; silently accepting it would weaken the security model.
+- Settings provides credential updates and a host-specific certificate-pin reset. Dashboard, Devices, and Logs remain placeholders; implementing them belongs to later phases.
+- The IPA filename and Actions artifact are branded `FPT MM` without changing the executable or bundle identifier.
+- The iPhone target is restricted to device family 1 for the current iPhone-first milestone. SwiftUI containers use flexible available space; no fixed 4:3 canvas or device-specific dimensions are introduced.
+- Device interaction was not performed as part of this task. iPhoneMirror is not opened without the owner's explicit go-ahead.
