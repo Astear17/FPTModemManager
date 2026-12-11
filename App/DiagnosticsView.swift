@@ -179,11 +179,8 @@ struct DiagnosticsView: View {
                 return
             }
             if LoginPageDetector.isLoginPage(status.body) {
-                var failed = loginGuard
-                failed.recordFailure()
-                loginGuard = failed
-                authentication = .failure("Login page returned; credentials not accepted")
-                message = "Check the saved credentials before confirming a retry."
+                authentication = .unknown("Login page returned; session not verified")
+                message = "The modem returned a login page. Its authentication mechanism is not yet verified."
                 return
             }
             authentication = .unknown("Response received; login remains unverified")
