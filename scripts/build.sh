@@ -40,11 +40,14 @@ packaged_type="$(/usr/libexec/PlistBuddy -c 'Print :CFBundlePackageType' "$packa
 packaged_bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$packaged_plist")"
 packaged_minimum_os="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$packaged_plist")"
 packaged_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$packaged_plist")"
+packaged_launch_screen="$(/usr/libexec/PlistBuddy -c 'Print :UILaunchStoryboardName' "$packaged_plist")"
 test "$packaged_executable" = FPTModemManager
 test "$packaged_type" = APPL
 test "$packaged_bundle_id" = com.astear17.fptmodemmanager
 test "$packaged_minimum_os" = 17.0
 test "$packaged_name" = FPTModemManager
+test "$packaged_launch_screen" = LaunchScreen
+unzip -Z1 "$artifact_dir/FPT MM.ipa" | grep -E "^$packaged_app/$packaged_launch_screen[.]storyboardc/" >/dev/null
 echo "Validated packaged Info.plist: executable=$packaged_executable type=$packaged_type bundle=$packaged_bundle_id iOS=$packaged_minimum_os bundle-name=$packaged_name"
 shasum -a 256 "$artifact_dir/FPT MM.ipa" > "$artifact_dir/FPT MM.ipa.sha256"
 echo "Unsigned IPA: $artifact_dir/FPT MM.ipa"
