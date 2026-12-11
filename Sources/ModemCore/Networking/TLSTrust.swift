@@ -53,7 +53,7 @@ public final class TLSTrust: NSObject, URLSessionDelegate, URLSessionTaskDelegat
               let trust = challenge.protectionSpace.serverTrust else { completionHandler(.performDefaultHandling, nil); return }
         let host = challenge.protectionSpace.host.lowercased()
         guard host == modemHost else { completionHandler(.performDefaultHandling, nil); return }
-        guard let certificate = SecTrustGetCertificateAtIndex(trust, 0) else { completionHandler(.cancelAuthenticationChallenge, nil); return }
+        guard let chain = SecTrustCopyCertificateChain(trust) as? [SecCertificate], let certificate = chain.first else { completionHandler(.cancelAuthenticationChallenge, nil); return }
         let der = SecCertificateCopyData(certificate) as Data
         let pinned = storedDER()
         if let pinned {
@@ -67,16 +67,8 @@ public final class TLSTrust: NSObject, URLSessionDelegate, URLSessionTaskDelegat
         if pinned == nil && CertificateDERPolicy.accepts(systemTrusted: false, presentedDER: der, pinnedDER: nil) {
             completionHandler(.useCredential, URLCredential(trust: trust)); return
         }
-        let values = SecCertificateCopyValues(certificate, nil, nil) as? [CFString: Any] ?? [:]
-        func name(_ key: CFString) -> String {
-            guard let entry = values[key] as? [CFString: Any] else { return "Unknown" }
-            return String(describing: entry[kSecPropertyKeyValue] ?? "Unknown")
-        }
-        func date(_ key: CFString) -> Date? {
-            guard let entry = values[key] as? [CFString: Any] else { return nil }
-            return entry[kSecPropertyKeyValue] as? Date
-        }
-        let summary = TLSCertificateSummary(host: host, subject: name(kSecOIDX509V1SubjectName), issuer: name(kSecOIDX509V1IssuerName), validFrom: date(kSecOIDX509V1ValidityNotBefore), validUntil: date(kSecOIDX509V1ValidityNotAfter), isReplacement: pinned != nil)
+        let details = CertificateDetails(der: der)
+        let summary = TLSCertificateSummary(host: host, subject: details.subject, issuer: details.issuer, validFrom: details.validFrom, validUntil: details.validUntil, isReplacement: pinned != nil)
         lock.lock(); pendingValue = summary; pendingDERValue = der; lock.unlock()
         completionHandler(.cancelAuthenticationChallenge, nil)
     }
