@@ -1,6 +1,6 @@
 import Foundation
 
-public struct LoginGuard: Sendable {
+public struct LoginGuard {
     public enum Decision: Equatable, Sendable { case allowed, blocked }
     private var attempted = false
     private var failed: Bool

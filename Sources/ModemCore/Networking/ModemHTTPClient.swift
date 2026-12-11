@@ -45,7 +45,8 @@ public actor ModemHTTPClient {
         let tlsTrust = suppliedTrust ?? TLSTrust(modemHost: baseURL.host ?? "")
         self.tlsTrust = tlsTrust
         let config = URLSessionConfiguration.ephemeral
-        config.httpShouldHandleCookies = false
+        config.httpShouldSetCookies = false
+        config.httpCookieStorage = nil
         config.timeoutIntervalForRequest = 10
         config.timeoutIntervalForResource = 10
         config.httpAdditionalHeaders = ["Cache-Control": "no-cache"]
