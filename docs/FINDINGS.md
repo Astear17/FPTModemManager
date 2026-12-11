@@ -15,7 +15,7 @@
 
 ## Phase 2.1 – App readiness
 
-### Implemented in source; CI/device verification pending
+### Verified in CI; device verification pending
 
 - First launch now asks only for modem username and password. The credentials are stored in Keychain with device-only accessibility. A non-empty bundled password file is imported into Keychain once.
 - Settings allows credential updates and reset of the modem-specific TLS certificate pin.
@@ -23,4 +23,5 @@
 - The iOS bundle display name and executable remain `FPTModemManager`; the IPA output is `FPT MM.ipa`, the bundle identifier is `com.astear17.fptmodemmanager`, and deployment target remains iOS 17. The Actions artifact is configured as `FPT MM.ipa`.
 - The app target is iPhone-only for this milestone and its root SwiftUI container expands to available space. No fixed aspect ratio was added.
 - Explicit TLS certificate approval remains required only when iOS system trust fails. This is mandated by the project's TLS safety requirements and is not part of first-launch credential setup.
-- No device UI test was performed because the owner was using the device. iPhoneMirror was not opened or controlled.
+- GitHub Actions run [48802798870](https://github.com/Astear17/FPTModemManager/actions/runs/48802798870) passed on commit `0f92af170334952664b3ffcb01f3796035ba1ea6`: 13 Swift tests passed, Xcode 26.6 Release build succeeded, the packaged Info.plist and ZIP integrity checks passed, and artifact `FPT MM.ipa` was uploaded.
+- The reported 4:3 rendering and keyboard size could not be visually verified without device access. No iPhone or iPhoneMirror was accessed; that exact UI behavior remains unknown.
