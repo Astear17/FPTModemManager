@@ -31,6 +31,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.astear17.fptmodemmanager
         PRODUCT_NAME: FPTModemManager
+        INFOPLIST_KEY_CFBundleDisplayName: "FPT MM"
         GENERATE_INFOPLIST_FILE: NO
         MARKETING_VERSION: "0.1.0"
         CURRENT_PROJECT_VERSION: "1"
