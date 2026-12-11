@@ -71,6 +71,10 @@ private struct CredentialSetupView: View {
                 }
             }
             .navigationTitle("FPT MM")
+            .onAppear {
+                username = credentials.username
+                password = credentials.password
+            }
         }
     }
 }
