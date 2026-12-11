@@ -1,0 +1,45 @@
+name: Build iOS
+
+on:
+  push:
+    branches: [main, 'codex/phase-*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Guard untracked password file
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-files --error-unmatch Config/modem_password.txt >/dev/null 2>&1; then
+            echo 'Secret file is tracked by git.' >&2
+            exit 1
+          fi
+          git check-ignore -q Config/modem_password.txt
+      - name: Prepare password resource
+        shell: bash
+        env:
+          MODEM_PASSWORD: ${{ secrets.MODEM_PASSWORD }}
+        run: bash ./scripts/prepare_config.sh
+      - name: Install XcodeGen
+        shell: bash
+        run: brew install xcodegen
+      - name: Build, test, and package
+        shell: bash
+        run: bash ./scripts/build.sh
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: fpt-modem-manager-unsigned-${{ github.sha }}
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7

@@ -1,0 +1,6 @@
+.build/
+*.xcodeproj/
+DerivedData/
+artifacts/
+Config/modem_password.txt
+.DS_Store
