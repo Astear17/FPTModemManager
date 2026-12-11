@@ -125,14 +125,14 @@ struct DiagnosticsView: View {
             let response = try await client.get("status_deviceinfo.asp")
             guard !Task.isCancelled else { return }
             let probe = ModemPageProbe(statusCode: response.statusCode, receivedAt: response.receivedAt, responseBody: response.body)
-            reachability = .success("HTTP \\(probe.statusCode)")
+            reachability = .success("HTTP \(probe.statusCode)")
             tls = .success("System trust or pinned modem certificate accepted")
             if probe.isSuccessful {
                 sampleFetch = .success("Fetched status_deviceinfo.asp (HTTP 200)")
             } else if probe.isLoginPage {
-                sampleFetch = .failure("Login page returned (HTTP \\(probe.statusCode))")
+                sampleFetch = .failure("Login page returned (HTTP \(probe.statusCode))")
             } else {
-                sampleFetch = .failure("status_deviceinfo.asp returned HTTP \\(probe.statusCode)")
+                sampleFetch = .failure("status_deviceinfo.asp returned HTTP \(probe.statusCode)")
             }
         } catch {
             guard !Task.isCancelled else { return }
