@@ -29,4 +29,5 @@
 - Script-only JavaScript assignment parsing, GBK/GB18030 decoding, an observed-endpoint allowlist, GET-only HTTP client API, cookie digest strategy, login guard, host-scoped TLS trust-on-first-use, sensitive-key masking, synthetic fixtures, HAR sanitizer, log-tail diff helper, and native Diagnostics screen are implemented in source.
 - Sensitive-key assignments are masked before they enter a `PageSnapshot`; sensitive pages can omit raw length metadata. The app does not persist HTML response bodies.
 - TLS approval and authentication outcomes have not been tested against the owner's modem. The digest algorithm and login-page detection remain inferred from the supplied HAR description.
-- CI result and commit are pending; no local Xcode is available on this Windows host.
+- The Phase 2 implementation built successfully on GitHub-hosted macOS with Xcode 26.6 in [Actions run 48792424639](https://github.com/Astear17/FPTModemManager/actions/runs/48792424639). All 13 Swift package tests passed, the Release iOS build succeeded, packaged Info.plist checks passed, and the unsigned IPA artifact was uploaded.
+- The run uploaded artifact `fpt-modem-manager-unsigned-09ea9a593b46acc5373a98691f234d309b1bfcad`. Xcode is unavailable on the Windows development host, so no local Swift/Xcode run was performed.
