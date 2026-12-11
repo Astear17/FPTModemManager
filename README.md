@@ -1,6 +1,6 @@
 # FPT Modem Manager
 
-An independent native iOS app for reading an FPT AX3000HV2 modem over the local network. **Phase 1 contains only the build foundation and placeholder tabs.** It does not yet connect to the modem.
+An independent native iOS app for reading an FPT AX3000HV2 modem over the local network. Phase 1 provides the build foundation; Phase 2 adds the read-only core and a Diagnostics screen. Real modem login and TLS behavior remain unverified.
 
 ## Build
 
@@ -10,6 +10,8 @@ CI uses the runner's default Xcode and uploads the unsigned IPA as an Actions ar
 
 ## Password resource
 
-`Config/modem_password.txt` is ignored by git. CI creates it from the `MODEM_PASSWORD` repository secret when set, or as an empty resource when unset. Phase 1 only prepares this optional resource. Runtime credential loading, Keychain storage, and the login screen are not implemented yet; they are planned for Phase 2. Never commit the file. An IPA built with a nonempty password resource **contains that password**. Use a private repository and private Actions artifacts, and never share that IPA.
+`Config/modem_password.txt` is ignored by git. CI creates it from the `MODEM_PASSWORD` repository secret when set, or as an empty resource when unset. Diagnostics currently takes credentials for one transient attempt and clears the password field after use. It does not yet load the bundled password into Keychain or provide persistent credential settings. Never commit the file. An IPA built with a nonempty password resource **contains that password**. Use a private repository and private Actions artifacts, and never share that IPA.
 
-The app will use local network access in later phases. Certificate trust handling is not yet implemented; no global TLS exception is present.
+The app uses local network access for diagnostics. Certificate trust is evaluated by the system first. If it fails for `192.168.1.1`, the app blocks the request and shows the leaf certificate subject, issuer, and validity dates. The user can explicitly approve it; its DER bytes are stored in Keychain for this host only and must match exactly on later connections. A changed certificate is blocked and requires explicit approval. This flow has not been verified against the real modem. No global ATS bypass is configured.
+
+The Phase 2 login digest (`uid` and `psw` as lowercase SHA-256 hex) implements the observed browser behavior and remains an unverified hypothesis until tested on a real session. Diagnostics never copies credentials or cookies. Login does not retry after a failure without explicit user confirmation.

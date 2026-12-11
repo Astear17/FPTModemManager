@@ -7,6 +7,6 @@ let package = Package(
     products: [.library(name: "ModemCore", targets: ["ModemCore"])],
     targets: [
         .target(name: "ModemCore", path: "Sources/ModemCore"),
-        .testTarget(name: "ModemCoreTests", dependencies: ["ModemCore"], path: "Tests/ModemCoreTests")
+        .testTarget(name: "ModemCoreTests", dependencies: ["ModemCore"], path: "Tests/ModemCoreTests", resources: [.copy("Fixtures")])
     ]
 )
