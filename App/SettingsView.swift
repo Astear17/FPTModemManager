@@ -24,13 +24,14 @@ struct SettingsView: View {
                         .submitLabel(.next)
                         .onSubmit { focusedField = .password }
                     SecureField("Web login password", text: $password)
-                        .textContentType(.newPassword)
+                        .textContentType(.password)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .focused($focusedField, equals: .password)
                         .submitLabel(.done)
-                        .onSubmit(saveCredentials)
+                        .onSubmit { focusedField = nil }
                     Button("Save credentials", action: saveCredentials)
+                        .disabled(username.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty)
                     if !message.isEmpty { Text(message).font(.footnote).foregroundStyle(.secondary) }
                 }
                 Section("Connection security") {
@@ -50,6 +51,7 @@ struct SettingsView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Settings")
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
