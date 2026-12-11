@@ -24,7 +24,7 @@ struct SettingsView: View {
                         .submitLabel(.next)
                         .onSubmit { focusedField = .password }
                     SecureField("Web login password", text: $password)
-                        .textContentType(.password)
+                        .textContentType(.newPassword)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .focused($focusedField, equals: .password)
@@ -51,7 +51,6 @@ struct SettingsView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle("Settings")
-            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
