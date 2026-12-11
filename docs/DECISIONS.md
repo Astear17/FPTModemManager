@@ -20,6 +20,6 @@
 - First launch collects only modem username and password. Both are stored in Keychain; the optional bundled password resource is imported once and never copied to UserDefaults or logs.
 - Certificate approval is deliberately not part of first-run setup. It is deferred until the owner explicitly runs Diagnostics and iOS system trust has failed. Explicit TOFU approval remains mandatory for an untrusted modem certificate; silently accepting it would weaken the security model.
 - Settings provides credential updates and a host-specific certificate-pin reset. Dashboard, Devices, and Logs remain placeholders; implementing them belongs to later phases.
-- The app display name, IPA filename, and Actions artifact use the `FPT MM` brand; the executable and bundle identifier remain unchanged.
+- The IPA filename and Actions artifact use `FPT MM`; the iOS bundle display name and executable remain `FPTModemManager`, and the bundle identifier remains unchanged.
 - The iPhone target is restricted to device family 1 for the current iPhone-first milestone. SwiftUI containers use flexible available space; no fixed 4:3 canvas or device-specific dimensions are introduced.
 - Device interaction was not performed as part of this task. iPhoneMirror is not opened without the owner's explicit go-ahead.

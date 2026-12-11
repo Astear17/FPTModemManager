@@ -44,7 +44,7 @@ test "$packaged_executable" = FPTModemManager
 test "$packaged_type" = APPL
 test "$packaged_bundle_id" = com.astear17.fptmodemmanager
 test "$packaged_minimum_os" = 17.0
-test "$packaged_name" = 'FPT MM'
-echo "Validated packaged Info.plist: executable=$packaged_executable type=$packaged_type bundle=$packaged_bundle_id iOS=$packaged_minimum_os app-name=$packaged_name"
+test "$packaged_name" = FPTModemManager
+echo "Validated packaged Info.plist: executable=$packaged_executable type=$packaged_type bundle=$packaged_bundle_id iOS=$packaged_minimum_os bundle-name=$packaged_name"
 shasum -a 256 "$artifact_dir/FPT MM.ipa" > "$artifact_dir/FPT MM.ipa.sha256"
 echo "Unsigned IPA: $artifact_dir/FPT MM.ipa"

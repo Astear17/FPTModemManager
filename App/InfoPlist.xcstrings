@@ -16,22 +16,6 @@
           }
         }
       }
-    },
-    "CFBundleDisplayName": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FPT MM"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "FPT MM"
-          }
-        }
-      }
     }
   },
   "version": "1.0"
