@@ -35,7 +35,7 @@ struct DiagnosticsView: View {
                         Text(message).foregroundStyle(.secondary)
                     }
                     Button("Check connection and sign in") {
-                        Task { await runDiagnostics(explicit: false) }
+                        Task { await runDiagnostics(explicit: !loginGuard.requiresExplicitConfirmation) }
                     }
                     if loginGuard.requiresExplicitConfirmation || authentication == "Login failed" {
                         Button("Confirm one login retry…") { asksRetry = true }

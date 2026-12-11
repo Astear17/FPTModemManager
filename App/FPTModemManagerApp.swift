@@ -70,6 +70,7 @@ private struct CredentialSetupView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
             .navigationTitle("FPT MM")
             .onAppear {
                 username = credentials.username
