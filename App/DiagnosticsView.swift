@@ -162,6 +162,11 @@ struct DiagnosticsView: View {
         do {
             let result = try await client.get("reqLogin", cookieHeader: session.cookieHeader)
             guard !Task.isCancelled else { return }
+            guard result.statusCode == 200 else {
+                authentication = .failure("Login request returned HTTP \\(result.statusCode)")
+                message = "The modem returned an HTTP error. It is not treated as a bad password."
+                return
+            }
             session.captureSetCookie(result.responseCookies)
             let status = try await client.get("status.asp", cookieHeader: session.cookieHeader)
             guard !Task.isCancelled else { return }
