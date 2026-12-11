@@ -6,13 +6,14 @@
 
 - The owner supplied the AX3000HV2 facts and endpoint inventory in the project brief; they are not independently verified against the modem.
 - EyeRest packages an unsigned app inside an IPA and verifies `CFBundleExecutable` and `CFBundlePackageType` in CI.
+- The Phase 1 pull request built successfully on GitHub-hosted macOS with Xcode 26.6. `swift test`, the Release iOS build, Info.plist validation, IPA packaging, and artifact upload all passed in [Actions run 48776424955](https://github.com/Astear17/FPTModemManager/actions/runs/48776424955).
 
 ### Inferred or assumed
 
 - `com.astear17.fptmodemmanager` is an assumed bundle identifier based on the EyeRest owner's identifier. It can be changed before the first release.
-- The default GitHub-hosted macOS runner has a usable stable Xcode. CI prints its actual version.
+- The runner's default Xcode is used; the successful run reported Xcode 26.6.
 
 ### Not yet verifiable
 
-- iOS compilation, tests, and IPA structure require a macOS CI run.
 - No real modem is reachable in this environment. Login, certificate, session, and page behavior remain untested.
+
