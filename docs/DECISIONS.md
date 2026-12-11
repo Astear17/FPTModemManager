@@ -29,3 +29,9 @@
 - A successful GET of `status_deviceinfo.asp` is treated only as evidence that this page responded. It does not establish authentication, WAN connectivity, or the meaning of any response fields.
 - The Dashboard uses a typed read-only page probe with manual refresh and a last successful response time. It preserves that time after later failures and does not display unverified modem values.
 - Diagnostics marks authentication unknown until a sanitized real login exchange establishes an acceptance signal. A returned login page means the session is unverified; it does not prove the password was rejected. The existing digest-cookie strategy remains a documented hypothesis, not a verified production login mechanism.
+
+## Phase 3 – read-only diagnostics
+
+- Diagnostics and Dashboard issue only the allowlisted `status_deviceinfo.asp` GET. They do not send login cookies or invoke `LoginGuard`; a persisted local login failure cannot block these probes.
+- HTTP 200 and a returned login page leave authentication unverified. A login page makes the device-info data fetch unsuccessful, without classifying credentials as rejected.
+- `LoginGuard` remains available only for future, explicitly evidenced credential-submission flows. No automatic login attempt is made by Diagnostics.
