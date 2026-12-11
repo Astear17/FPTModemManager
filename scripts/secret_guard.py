@@ -19,7 +19,12 @@ def main() -> int:
         print("Refusing to build: modem password file is tracked by git.", file=sys.stderr)
         return 1
 
-    secret = os.environ.get("MODEM_PASSWORD", "").encode("utf-8")
+    secret_value = os.environ.get("MODEM_PASSWORD", "")
+    if not secret_value:
+        password_path = ROOT / SECRET_PATH
+        if password_path.is_file():
+            secret_value = password_path.read_text(encoding="utf-8").rstrip("\r\n")
+    secret = secret_value.encode("utf-8")
     if secret:
         for name in paths:
             path = ROOT / name
