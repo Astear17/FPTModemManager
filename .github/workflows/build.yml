@@ -2,10 +2,14 @@ name: Build iOS
 
 on:
   push:
-    branches: [main, 'codex/phase-*']
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
