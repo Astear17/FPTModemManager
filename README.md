@@ -20,7 +20,7 @@ Certificate validation is not bypassed. iOS system trust is attempted first. If 
 
 ## Scope and limitations
 
-Dashboard, Devices, and Logs remain placeholders until their later phases. Diagnostics performs only allowlisted GET requests. The Phase 2 login digest (`uid` and `psw` as lowercase SHA-256 hex) is an unverified hypothesis until tested against the real modem. Do not interpret a successful HTTP response alone as proof of authentication.
+Dashboard now reports only whether the verified device-info page returned HTTP 200 and when it last did so. Model, WAN, Wi-Fi, Devices, and Logs remain unavailable pending sanitized real modem response evidence. Diagnostics performs only allowlisted GET requests. The Phase 2 login digest (`uid` and `psw` as lowercase SHA-256 hex) is an unverified hypothesis until tested against the real modem. Do not interpret a successful HTTP response alone as proof of authentication.
 
 ## Layout and device validation
 
