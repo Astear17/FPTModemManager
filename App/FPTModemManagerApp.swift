@@ -20,7 +20,7 @@ private struct RootView: View {
         Group {
             if credentials.isConfigured {
                 TabView {
-                    DiagnosticsView(credentials: credentials)
+                    DiagnosticsView()
                         .tabItem { Label("Diagnostics", systemImage: "network") }
                     DashboardView()
                         .tabItem { Label("Dashboard", systemImage: "gauge") }
