@@ -67,9 +67,11 @@ final class CoreSecurityTests: XCTestCase {
         var nextLaunch = LoginGuard(defaults: defaults, key: "failed")
         XCTAssertEqual(nextLaunch.begin(), .blocked)
         XCTAssertEqual(nextLaunch.begin(explicitConfirmation: true), .allowed)
-        XCTAssertEqual(LoginGuard(defaults: defaults, key: "failed").begin(), .blocked)
+        var stillFailed = LoginGuard(defaults: defaults, key: "failed")
+        XCTAssertEqual(stillFailed.begin(), .blocked)
         nextLaunch.recordSuccess()
-        XCTAssertEqual(LoginGuard(defaults: defaults, key: "failed").begin(), .allowed)
+        var afterSuccess = LoginGuard(defaults: defaults, key: "failed")
+        XCTAssertEqual(afterSuccess.begin(), .allowed)
     }
 
     func testLoginPageDetectorFixture() throws {
