@@ -7,9 +7,9 @@ private enum DiagnosticStatus {
     case success(String), failure(String)
     var text: String {
         switch self {
-        case .notChecked: "Not checked"
-        case .running: "Checking…"
-        case .success(let text), .failure(let text): text
+        case .notChecked: return "Not checked"
+        case .running: return "Checking…"
+        case .success(let text), .failure(let text): return text
         }
     }
 }
@@ -166,11 +166,16 @@ struct DiagnosticsView: View {
             let status = try await client.get("status.asp", cookieHeader: session.cookieHeader)
             guard !Task.isCancelled else { return }
             session.captureSetCookie(status.responseCookies)
-            guard status.statusCode == 200, !LoginPageDetector.isLoginPage(status.body) else {
+            guard status.statusCode == 200 else {
+                authentication = .failure("Unexpected HTTP response (\\(status.statusCode))")
+                message = "The modem returned an HTTP error. It is not treated as a bad password."
+                return
+            }
+            if LoginPageDetector.isLoginPage(status.body) {
                 var failed = loginGuard
                 failed.recordFailure()
                 loginGuard = failed
-                authentication = .failure("Login page or HTTP error returned")
+                authentication = .failure("Login page returned; credentials not accepted")
                 message = "Check the saved credentials before confirming a retry."
                 return
             }
