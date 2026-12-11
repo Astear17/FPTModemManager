@@ -4,7 +4,7 @@ An independent native iOS app for reading an FPT AX3000HV2 modem over the local 
 
 ## Build
 
-The project is generated with XcodeGen from `project.yml`. On macOS with Xcode, XcodeGen, and Swift installed, run `bash scripts/build.sh`. It runs package tests, builds Release for a generic iOS device, validates app metadata, and creates `artifacts/FPT MM.ipa`.
+The iOS display name is `FPT MM`; the executable and bundle identifier remain unchanged. The project is generated with XcodeGen from `project.yml`. On macOS with Xcode, XcodeGen, and Swift installed, run `bash scripts/build.sh`. It runs package tests, builds Release for a generic iOS device, validates app metadata, and creates `artifacts/FPT MM.ipa`.
 
 CI uses the runner's default Xcode and uploads the unsigned IPA as an Actions artifact named `FPT MM.ipa`. An unsigned IPA is not guaranteed to install until it is signed for the device; the owner can re-sign it during sideloading with Feather or KSign.
 

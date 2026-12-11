@@ -37,8 +37,14 @@ trap 'rm -rf "$package_dir"; rm -f "$packaged_plist"' EXIT
 unzip -p "$artifact_dir/FPT MM.ipa" "$packaged_app/Info.plist" > "$packaged_plist"
 packaged_executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$packaged_plist")"
 packaged_type="$(/usr/libexec/PlistBuddy -c 'Print :CFBundlePackageType' "$packaged_plist")"
+packaged_bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$packaged_plist")"
+packaged_minimum_os="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$packaged_plist")"
+packaged_display_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$packaged_plist")"
 test "$packaged_executable" = FPTModemManager
 test "$packaged_type" = APPL
-echo "Validated packaged Info.plist: CFBundleExecutable=$packaged_executable CFBundlePackageType=$packaged_type"
+test "$packaged_bundle_id" = com.astear17.fptmodemmanager
+test "$packaged_minimum_os" = 17.0
+test "$packaged_display_name" = 'FPT MM'
+echo "Validated packaged Info.plist: executable=$packaged_executable type=$packaged_type bundle=$packaged_bundle_id iOS=$packaged_minimum_os display=$packaged_display_name"
 shasum -a 256 "$artifact_dir/FPT MM.ipa" > "$artifact_dir/FPT MM.ipa.sha256"
 echo "Unsigned IPA: $artifact_dir/FPT MM.ipa"
