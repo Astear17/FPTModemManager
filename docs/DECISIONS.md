@@ -23,3 +23,9 @@
 - The IPA filename and Actions artifact use `FPT MM`; the iOS bundle display name and executable remain `FPTModemManager`, and the bundle identifier remains unchanged.
 - The iPhone target is restricted to device family 1 for the current iPhone-first milestone. SwiftUI containers use flexible available space; no fixed 4:3 canvas or device-specific dimensions are introduced.
 - Device interaction was not performed as part of this task. iPhoneMirror is not opened without the owner's explicit go-ahead.
+
+## Phase 3 – verified monitoring boundary
+
+- A successful GET of `status_deviceinfo.asp` is treated only as evidence that this page responded. It does not establish authentication, WAN connectivity, or the meaning of any response fields.
+- The Dashboard uses a typed read-only page probe with manual refresh and a last successful response time. It preserves that time after later failures and does not display unverified modem values.
+- Diagnostics marks authentication unknown until a sanitized real login exchange establishes an acceptance signal. The existing digest-cookie strategy remains a documented hypothesis, not a verified production login mechanism.
