@@ -4,12 +4,13 @@ import ModemCore
 
 private enum DiagnosticStatus {
     case notChecked, running
+    case unknown(String)
     case success(String), failure(String)
     var text: String {
         switch self {
         case .notChecked: return "Not checked"
         case .running: return "Checking…"
-        case .success(let text), .failure(let text): return text
+        case .success(let text), .failure(let text), .unknown(let text): return text
         }
     }
 }
@@ -102,6 +103,7 @@ struct DiagnosticsView: View {
                 if case .running = status { ProgressView().controlSize(.small) }
                 else if case .success = status { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green) }
                 else if case .failure = status { Image(systemName: "xmark.circle.fill").foregroundStyle(.red) }
+                else if case .unknown = status { Image(systemName: "questionmark.circle.fill").foregroundStyle(.secondary) }
                 Text(status.text).multilineTextAlignment(.trailing)
             }
             .accessibilityElement(children: .combine)
@@ -184,10 +186,7 @@ struct DiagnosticsView: View {
                 message = "Check the saved credentials before confirming a retry."
                 return
             }
-            var succeeded = loginGuard
-            succeeded.recordSuccess()
-            loginGuard = succeeded
-            authentication = .success("Response accepted; real modem behavior unverified")
+            authentication = .unknown("Response received; login remains unverified")
             sampleFetch = .running
             do {
                 let sample = try await client.get("status_deviceinfo.asp", cookieHeader: session.cookieHeader)
