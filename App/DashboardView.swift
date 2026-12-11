@@ -56,6 +56,8 @@ struct DashboardView: View {
             if probe.isSuccessful {
                 lastSuccess = probe
                 errorMessage = nil
+            } else if probe.isLoginPage {
+                errorMessage = "The modem returned a login page. Authentication remains unverified; the last successful response remains visible."
             } else {
                 errorMessage = "The modem returned HTTP \(probe.statusCode). The last successful response remains visible."
             }
