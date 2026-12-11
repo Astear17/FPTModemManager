@@ -109,6 +109,15 @@ final class CoreSecurityTests: XCTestCase {
         XCTAssertFalse(page.variables.values.contains("fake-password"))
     }
 
+    func testPageProbeDoesNotTreatHTTPResponseAsAuthentication() {
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        let available = ModemPageProbe(statusCode: 200, receivedAt: date)
+        let unauthorized = ModemPageProbe(statusCode: 401, receivedAt: date)
+        XCTAssertTrue(available.isSuccessful)
+        XCTAssertFalse(unauthorized.isSuccessful)
+        XCTAssertEqual(available.receivedAt, date)
+    }
+
     func testGBKDecoder() {
         let bytes = Data([0xC9, 0xE8, 0xB1, 0xB8, 0x2D, 0xBC, 0xD9])
         XCTAssertEqual(GBKDecoder.decode(bytes), "设备-假")
