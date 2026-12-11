@@ -16,25 +16,22 @@ private enum DiagnosticStatus {
 }
 
 struct DiagnosticsView: View {
-    @ObservedObject var credentials: ModemCredentialStore
-    @State private var client: ModemHTTPClient
+    @State private var client: ModemHTTPClient?
     @State private var tlsTrust: TLSTrust
     @State private var reachability: DiagnosticStatus = .notChecked
     @State private var tls: DiagnosticStatus = .notChecked
-    @State private var authentication: DiagnosticStatus = .notChecked
+    @State private var authentication: DiagnosticStatus = .unknown("Unverified")
     @State private var sampleFetch: DiagnosticStatus = .notChecked
     @State private var message = ""
     @State private var copied = false
-    @State private var asksRetry = false
     @State private var isRunning = false
     @State private var activeTask: Task<Void, Never>?
-    @State private var loginGuard = LoginGuard()
 
-    init(credentials: ModemCredentialStore) {
-        self.credentials = credentials
+    init() {
         let trust = TLSTrust(modemHost: "192.168.1.1")
         _tlsTrust = State(initialValue: trust)
-        _client = State(initialValue: ModemHTTPClient(baseURL: URL(string: "https://192.168.1.1")!, tlsTrust: trust))
+        let url = URL(string: "https://192.168.1.1")
+        _client = State(initialValue: url.map { ModemHTTPClient(baseURL: $0, tlsTrust: trust) })
     }
 
     var body: some View {
@@ -46,14 +43,10 @@ struct DiagnosticsView: View {
                     statusRow("Authentication", status: authentication)
                     statusRow("Sample page fetch", status: sampleFetch)
                     if !message.isEmpty { Text(message).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
-                    Button(isRunning ? "Checking connection…" : "Check connection and sign in") {
-                        startDiagnostics(explicit: false)
+                    Button(isRunning ? "Checking modem page…" : "Check modem page") {
+                        startDiagnostics()
                     }
                     .disabled(isRunning)
-                    if loginGuard.requiresExplicitConfirmation {
-                        Button("Confirm one login retry…") { asksRetry = true }
-                            .disabled(isRunning)
-                    }
                     Button(copied ? "Diagnostics copied" : "Copy redacted diagnostics") { copyDiagnostics() }
                         .disabled(isRunning)
                 }
@@ -84,12 +77,6 @@ struct DiagnosticsView: View {
             }
             .navigationTitle("Diagnostics")
             .scrollDismissesKeyboard(.interactively)
-            .confirmationDialog("Retry login once?", isPresented: $asksRetry, titleVisibility: .visible) {
-                Button("Confirm retry") { startDiagnostics(explicit: true) }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("This sends one login request. The modem may lock accounts after repeated failures.")
-            }
             .onDisappear {
                 activeTask?.cancel()
                 activeTask = nil
@@ -110,99 +97,54 @@ struct DiagnosticsView: View {
         }
     }
 
-    private func startDiagnostics(explicit: Bool) {
+    private func startDiagnostics() {
         guard activeTask == nil else { return }
         activeTask = Task {
-            await runDiagnostics(explicit: explicit)
+            await runDiagnostics()
             activeTask = nil
         }
     }
 
-    private func runDiagnostics(explicit: Bool) async {
+    private func runDiagnostics() async {
         guard !isRunning else { return }
         isRunning = true
         defer { isRunning = false }
         message = ""
+        copied = false
         reachability = .running
         tls = .running
-        authentication = .notChecked
-        sampleFetch = .notChecked
+        authentication = .unknown("Unverified")
+        sampleFetch = .running
+        guard let client else {
+            reachability = .failure("Modem URL unavailable")
+            tls = .unknown("Not checked")
+            sampleFetch = .failure("Page not fetched")
+            return
+        }
         do {
-            let probe = try await client.get("login.asp")
+            let response = try await client.get("status_deviceinfo.asp")
             guard !Task.isCancelled else { return }
-            reachability = .success("HTTP \(probe.statusCode)")
+            let probe = ModemPageProbe(statusCode: response.statusCode, receivedAt: response.receivedAt, responseBody: response.body)
+            reachability = .success("HTTP \\(probe.statusCode)")
             tls = .success("System trust or pinned modem certificate accepted")
+            if probe.isSuccessful {
+                sampleFetch = .success("Fetched status_deviceinfo.asp (HTTP 200)")
+            } else if probe.isLoginPage {
+                sampleFetch = .failure("Login page returned (HTTP \\(probe.statusCode))")
+            } else {
+                sampleFetch = .failure("status_deviceinfo.asp returned HTTP \\(probe.statusCode)")
+            }
         } catch {
             guard !Task.isCancelled else { return }
             if tlsTrust.pendingApproval != nil {
-                reachability = .success("Modem responded; certificate needs approval")
+                reachability = .unknown("TLS trust required")
                 tls = .failure("Certificate approval required")
             } else {
                 reachability = .failure("No HTTP response")
-                tls = .failure("Trusted TLS connection unavailable")
+                tls = .unknown("Trusted TLS connection unavailable")
             }
-            message = "Check that this device is connected to the modem’s local network. Network and TLS errors are not treated as password failures."
-            return
-        }
-        guard !credentials.username.isEmpty, !credentials.password.isEmpty else {
-            authentication = .failure("Not run: credentials are not set")
-            message = "Configure the modem username and password in Settings."
-            return
-        }
-        var guardState = loginGuard
-        guard guardState.begin(explicitConfirmation: explicit) == .allowed else {
-            authentication = .failure("Paused after a previous login failure")
-            message = "Login is paused after a previous failure. Confirm one retry before trying again."
-            loginGuard = guardState
-            return
-        }
-        loginGuard = guardState
-        authentication = .running
-        var session = SessionState()
-        defer { session.clear() }
-        session.setCredentials(username: credentials.username, password: credentials.password)
-        do {
-            let result = try await client.get("reqLogin", cookieHeader: session.cookieHeader)
-            guard !Task.isCancelled else { return }
-            guard result.statusCode == 200 else {
-                authentication = .failure("Login request returned HTTP \\(result.statusCode)")
-                message = "The modem returned an HTTP error. It is not treated as a bad password."
-                return
-            }
-            session.captureSetCookie(result.responseCookies)
-            let status = try await client.get("status.asp", cookieHeader: session.cookieHeader)
-            guard !Task.isCancelled else { return }
-            session.captureSetCookie(status.responseCookies)
-            guard status.statusCode == 200 else {
-                authentication = .failure("Unexpected HTTP response (\\(status.statusCode))")
-                message = "The modem returned an HTTP error. It is not treated as a bad password."
-                return
-            }
-            if LoginPageDetector.isLoginPage(status.body) {
-                authentication = .unknown("Login page returned; session not verified")
-                message = "The modem returned a login page. Its authentication mechanism is not yet verified."
-                return
-            }
-            authentication = .unknown("Response received; login remains unverified")
-            sampleFetch = .running
-            do {
-                let sample = try await client.get("status_deviceinfo.asp", cookieHeader: session.cookieHeader)
-                guard !Task.isCancelled else { return }
-                session.captureSetCookie(sample.responseCookies)
-                if sample.statusCode == 200 && !LoginPageDetector.isLoginPage(sample.body) {
-                    sampleFetch = .success("Fetched status_deviceinfo.asp (HTTP 200)")
-                } else {
-                    sampleFetch = .failure("Unexpected response (HTTP \(sample.statusCode))")
-                }
-            } catch {
-                guard !Task.isCancelled else { return }
-                sampleFetch = .failure("Sample request failed")
-            }
-        } catch {
-            guard !Task.isCancelled else { return }
-            authentication = .failure("Could not verify; request failed")
-            sampleFetch = .failure("Sample page not fetched")
-            message = "A request failed before the check completed. Network errors do not count as bad credentials."
+            sampleFetch = .failure("Page not fetched")
+            message = "Check the local network and TLS trust. Authentication has not been tested."
         }
     }
 
