@@ -39,12 +39,26 @@ packaged_executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$
 packaged_type="$(/usr/libexec/PlistBuddy -c 'Print :CFBundlePackageType' "$packaged_plist")"
 packaged_bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$packaged_plist")"
 packaged_minimum_os="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$packaged_plist")"
-packaged_display_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$packaged_plist")"
+packaged_display_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$packaged_plist" 2>/dev/null || true)"
+if [[ "$packaged_display_name" != 'FPT MM' ]]; then
+  localized_display_name_found=false
+  while IFS= read -r localized_plist; do
+    if unzip -p "$artifact_dir/FPT MM.ipa" "$localized_plist" | grep -Fq 'CFBundleDisplayName = "FPT MM";'; then
+      localized_display_name_found=true
+      break
+    fi
+  done < <(unzip -Z1 "$artifact_dir/FPT MM.ipa" | grep -E '(^|/)InfoPlist\\.strings
+shasum -a 256 "$artifact_dir/FPT MM.ipa" > "$artifact_dir/FPT MM.ipa.sha256"
+echo "Unsigned IPA: $artifact_dir/FPT MM.ipa"
+ || true)
+  test "$localized_display_name_found" = true
+  packaged_display_name='FPT MM (localized)'
+fi
 test "$packaged_executable" = FPTModemManager
 test "$packaged_type" = APPL
 test "$packaged_bundle_id" = com.astear17.fptmodemmanager
 test "$packaged_minimum_os" = 17.0
-test "$packaged_display_name" = 'FPT MM'
+test "$packaged_display_name" = 'FPT MM' || test "$packaged_display_name" = 'FPT MM (localized)'
 echo "Validated packaged Info.plist: executable=$packaged_executable type=$packaged_type bundle=$packaged_bundle_id iOS=$packaged_minimum_os display=$packaged_display_name"
 shasum -a 256 "$artifact_dir/FPT MM.ipa" > "$artifact_dir/FPT MM.ipa.sha256"
 echo "Unsigned IPA: $artifact_dir/FPT MM.ipa"
