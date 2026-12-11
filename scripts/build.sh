@@ -43,7 +43,7 @@ packaged_display_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName'
 if [[ "$packaged_display_name" != 'FPT MM' ]]; then
   localized_display_name_found=false
   while IFS= read -r localized_plist; do
-    if unzip -p "$artifact_dir/FPT MM.ipa" "$localized_plist" | grep -Fq 'CFBundleDisplayName = "FPT MM";'; then
+    if unzip -p "$artifact_dir/FPT MM.ipa" "$localized_plist" | grep -Fq '"CFBundleDisplayName" = "FPT MM";'; then
       localized_display_name_found=true
       break
     fi
