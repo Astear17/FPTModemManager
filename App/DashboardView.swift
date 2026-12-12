@@ -39,6 +39,6 @@ struct DashboardView: View {
 
 private extension SessionStatus {
     var label: String {
-        switch self { case .signedOut: "Signed out"; case .verifying: "Verifying"; case .authenticated: "Authenticated"; case .unverified(let reason): "Unverified: \(reason)"; case .suspendedForSafety: "Suspended for safety" }
+        switch self { case .signedOut: "Signed out"; case .verifying: "Verifying"; case .authenticated: "Authenticated"; case .unverified(let reason): "Unverified: \(reason)"; case .reauthenticationRequired(let reason): "Reauthentication required: \(reason)"; case .suspendedForSafety: "Suspended for safety" }
     }
 }
