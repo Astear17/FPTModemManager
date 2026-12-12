@@ -13,7 +13,11 @@ struct DashboardView: View {
                     if refreshing { ProgressView("Refreshing…") }
                     if let date = session.lastUpdated { LabeledContent("Last updated", value: date.formatted(date: .abbreviated, time: .shortened)) }
                     if !session.message.isEmpty { Text(session.message).foregroundStyle(.secondary) }
-                    Button(session.status == .authenticated ? "Refresh" : "Sign in and refresh") { Task { await refresh() } }.disabled(refreshing || !credentials.isConfigured)
+                    if session.status == .authenticated {
+                        Button("Refresh") { Task { await refreshAuthenticatedData() } }.disabled(refreshing)
+                    } else {
+                        Button("Sign in and refresh") { Task { await signInAndRefresh() } }.disabled(refreshing || !credentials.isConfigured)
+                    }
                 }
                 if let info = session.deviceInfo {
                     Section("Device Info") {
@@ -28,12 +32,15 @@ struct DashboardView: View {
                 Section("Explore") { NavigationLink("Modem features") { ModemFeatureCatalogView() } }
             }
             .navigationTitle("Dashboard")
-            .task { await refresh() }
         }
     }
-    @MainActor private func refresh() async {
+    @MainActor private func refreshAuthenticatedData() async {
         guard !refreshing else { return }; refreshing = true; defer { refreshing = false }
-        if session.status == .authenticated { await session.refresh() } else { await session.signIn(username: credentials.username, password: credentials.password) }
+        if session.status == .authenticated { await session.refresh() }
+    }
+    @MainActor private func signInAndRefresh() async {
+        guard !refreshing, credentials.isConfigured else { return }; refreshing = true; defer { refreshing = false }
+        await session.signIn(username: credentials.username, password: credentials.password)
     }
 }
 

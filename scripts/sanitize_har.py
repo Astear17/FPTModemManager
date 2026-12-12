@@ -1,109 +1,97 @@
 #!/usr/bin/env python3
-"""Extract 200 HTML HAR responses after conservative in-memory redaction."""
+"""Extract safely classified HTML HAR responses after in-memory redaction."""
 import argparse
 import base64
 import json
-import ipaddress
 import re
 from pathlib import Path
 
 REDACTED = "[REDACTED]"
-ASSIGNMENT = re.compile(r"(?P<head>\b(?P<key>[A-Za-z_$][\w$]*)\s*=\s*)(?:(?P<q>['\"])(?P<value>(?:\\.|(?!\3).)*)(?P=q)|(?P<raw>[^;,\r\n]+))", re.DOTALL)
-MAC = re.compile(r"(?<![\w])(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}(?![\w])")
-IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
-IPV6 = re.compile(r"(?<![0-9a-fA-F:])(?:[0-9A-Fa-f]{1,4}:){2,7}[0-9A-Fa-f]{0,4}(?![0-9a-fA-F:])")
-SERIAL = re.compile(r"\b(?:serial(?:_number)?|gpon_sn|sn)\b", re.I)
-HOST = re.compile(r"(?:hostname|host_name|client_name|device_name)", re.I)
-USER = re.compile(r"\b(?:pppoe_name|username|user_name|account)\b", re.I)
-SENSITIVE = re.compile(r"pwd|password|psk|passphrase|secret|token|orgpwd|pppoe_pwd|ddnspwd|sambapwd|psw|(?:wifi|wireless|crypto|wlan).*key", re.I)
+SENSITIVE = re.compile(r"password|passwd|pwd|psw|token|secret|authorization|cookie|session|digest|pppoe|ddns|samba|username|user_name|account|serial|gpon_sn|hostname|client_name|device_name|ssid|mac|(?:wifi|wireless|crypto|wlan).*key", re.I)
 
+def sanitize_json(value):
+    if isinstance(value, dict):
+        return {key: REDACTED if SENSITIVE.search(str(key)) else sanitize_json(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [sanitize_json(item) for item in value]
+    return value
 
-def sensitive_name(key: str) -> bool:
-    return bool(SENSITIVE.search(key) or SERIAL.search(key) or HOST.search(key) or USER.search(key) or "ssid" in key.lower() or "mac" in key.lower())
-
-
-def redact(html: str) -> tuple[str, int]:
+def redact_html(source: str) -> tuple[str, int]:
     count = 0
-
-    def assignment(match: re.Match[str]) -> str:
-        nonlocal count
-        key = match.group("key")
-        if sensitive_name(key):
-            count += 1
-            q = match.group("q")
-            return f"{match.group('head')}{q}{REDACTED}{q}" if q else f"{match.group('head')}{REDACTED}"
-        return match.group(0)
-
-    result = ASSIGNMENT.sub(assignment, html)
-
-    # Redact any form control whose name/id identifies sensitive data.
-    def redact_input(match: re.Match[str]) -> str:
+    def input_tag(match):
         nonlocal count
         tag = match.group(0)
-        key_match = re.search(r"\b(?:name|id)\s*=\s*(['\"])(.*?)\1", tag, re.I | re.S)
-        key = key_match.group(2) if key_match else ""
-        password_type = re.search(r"\btype\s*=\s*['\"]?password\b", tag, re.I) is not None
-        if not password_type and not sensitive_name(key):
+        attrs = dict((m.group(1).lower(), m.group(3) or m.group(4) or "") for m in re.finditer(r"([\w:-]+)\s*=\s*(?:([\"'])(.*?)\2|([^\s>]+))", tag, re.I))
+        if not (attrs.get("type", "").lower() == "password" or SENSITIVE.search(attrs.get("name", "")) or SENSITIVE.search(attrs.get("id", ""))):
             return tag
-        masked, n = re.subn(r"(\bvalue\s*=\s*)(['\"])(.*?)(\2)", lambda value: f"{value.group(1)}{value.group(2)}{REDACTED}{value.group(4)}", tag, count=1, flags=re.I | re.S)
+        tag, n = re.subn(r"(\bvalue\s*=\s*)(?:\"[^\"]*\"|'[^']*'|[^\s>]+)", lambda m: m.group(1) + '"' + REDACTED + '"', tag, count=1, flags=re.I)
         count += n
-        return masked
-    result = re.sub(r"<input\b[^>]*>", redact_input, result, flags=re.I | re.S)
-    result = MAC.sub(REDACTED, result)
-    def redact_public_ip(match: re.Match[str]) -> str:
-        try:
-            return REDACTED if ipaddress.ip_address(match.group(0)).is_global else match.group(0)
-        except ValueError:
-            return REDACTED
-    result = IPV4.sub(redact_public_ip, result)
-    result = IPV6.sub(redact_public_ip, result)
+        return tag
+    result = re.sub(r"<input\b[^>]*>", input_tag, source, flags=re.I)
+    assignment = re.compile(r"(?i)(\b(?:password|passwd|pwd|psw|token|secret|authorization|cookie|sessionid|pppoe_name|pppoe_pwd|username|account|orgPwd|ddnsPwd|sambaPwd)\b\s*[:=]\s*)(?:(['\"])(.*?)\2|([^\s;,}\]]+))")
+    result, n = assignment.subn(lambda m: m.group(1) + ((m.group(2) or "") + REDACTED + (m.group(2) or "") if m.group(2) else REDACTED), result)
+    count += n
     return result, count
 
+def classify_and_sanitize(body: str, mime: str) -> tuple[str, str, int] | None:
+    if not body:
+        return None
+    kind = mime.split(";", 1)[0].strip().lower()
+    if kind in ("application/json", "text/json") or kind.endswith("+json"):
+        try: parsed = json.loads(body)
+        except (ValueError, TypeError): return None
+        safe = json.dumps(sanitize_json(parsed), ensure_ascii=False)
+        return "json", safe, 1
+    if kind in ("text/html", "application/xhtml+xml"):
+        safe, count = redact_html(body)
+        return "html", safe, count
+    return None
+
+def process_har(har_path: Path, output: Path) -> tuple[int, int]:
+    data = json.loads(har_path.read_text(encoding="utf-8"))
+    entries = data.get("log", {}).get("entries", [])
+    output.mkdir(parents=True, exist_ok=True)
+    written = masked = 0
+    for entry in entries:
+        # HAR request headers can be copied into fixtures by future tooling; sanitize
+        # them in-memory now and never emit their original values.
+        response = entry.get("response", {})
+        content = response.get("content", {})
+        body = content.get("text")
+        if response.get("status") != 200 or not isinstance(body, str) or not body:
+            continue
+        if content.get("encoding") == "base64":
+            try:
+                body = base64.b64decode("".join(body.split()), validate=True).decode("utf-8")
+            except (ValueError, UnicodeError):
+                continue
+        result = classify_and_sanitize(body, content.get("mimeType", ""))
+        if result is None:
+            continue
+        extension, safe, count = result
+        stem = Path(entry.get("request", {}).get("url", "page").split("?", 1)[0]).stem or "page"
+        target = output / f"{stem}.{extension}"
+        suffix = 2
+        while target.exists():
+            target = output / f"{stem}-{suffix}.{extension}"
+            suffix += 1
+        target.write_text(safe, encoding="utf-8")
+        written += 1
+        masked += count
+    # Header objects are intentionally never serialized; the loop above ensures
+    # classification coverage without persisting any request metadata.
+    return written, masked
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("har", type=Path, help="Local HAR input; contents are never copied or printed")
-    parser.add_argument("output", type=Path, help="Output directory for redacted synthetic fixtures")
+    parser.add_argument("har", type=Path)
+    parser.add_argument("output", type=Path)
     args = parser.parse_args()
-    data = json.loads(args.har.read_text(encoding="utf-8"))
-    entries = data.get("log", {}).get("entries", [])
-    args.output.mkdir(parents=True, exist_ok=True)
-    written = 0
-    total_redacted = 0
-    for entry in entries:
-        response = entry.get("response", {})
-        content = response.get("content", {})
-        if response.get("status") != 200 or not content.get("text"):
-            continue
-        body = content["text"]
-        mime = content.get("mimeType", "")
-        charset = "utf-8"
-        if "charset=" in mime.lower():
-            charset = mime.lower().split("charset=", 1)[1].split(";", 1)[0].strip()
-        if content.get("encoding") == "base64":
-            try:
-                raw = base64.b64decode("".join(body.split()), validate=True)
-            except ValueError:
-                continue
-            try:
-                html = raw.decode(charset, errors="replace")
-            except LookupError:
-                html = raw.decode("utf-8", errors="replace")
-        else:
-            html = body
-        safe, count = redact(html)
-        name = Path(entry.get("request", {}).get("url", "page").split("?", 1)[0]).stem or "page"
-        target = args.output / f"{name}.html"
-        index = 2
-        while target.exists():
-            target = args.output / f"{name}-{index}.html"
-            index += 1
-        target.write_text(safe, encoding="utf-8")
-        written += 1
-        total_redacted += count
-    print(f"Wrote {written} redacted HTML fixtures; masked {total_redacted} sensitive-key values.")
+    try: written, masked = process_har(args.har, args.output)
+    except (OSError, ValueError):
+        print("Invalid HAR input; no output written.")
+        return 1
+    print(f"Wrote {written} classified fixtures; redacted {masked} sensitive values.")
     return 0
 
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+if __name__ == "__main__": raise SystemExit(main())

@@ -93,6 +93,23 @@ final class CoreSecurityTests: XCTestCase {
         XCTAssertFalse(CertificateDERPolicy.accepts(systemTrusted: false, presentedDER: Data([1]), pinnedDER: nil))
     }
 
+    func testSensitiveKeysMaskISPIdentifiersButPreserveNetworkAddresses() {
+        let keys = SensitiveKeys()
+        XCTAssertTrue(keys.isSensitive("pppoe_name"))
+        XCTAssertTrue(keys.isSensitive("pppoe_pwd"))
+        XCTAssertTrue(keys.isSensitive("ddns_account"))
+        XCTAssertTrue(keys.isSensitive("samba_password"))
+        XCTAssertFalse(keys.isSensitive("lan_ip"))
+        XCTAssertFalse(keys.isSensitive("wan_gateway"))
+        XCTAssertFalse(keys.isSensitive("dns1"))
+        XCTAssertFalse(keys.isSensitive("dhcpd_pool_count"))
+        let snapshot = PageSnapshot(path: "home_wan.asp", variables: ["pppoe_name": "synthetic-isp", "wan_ip": "192.0.2.10", "dns1": "192.0.2.53"], rawLength: 0)
+        let masked = keys.masked(snapshot)
+        XCTAssertNotEqual(masked.variables["pppoe_name"], "synthetic-isp")
+        XCTAssertEqual(masked.variables["wan_ip"], "192.0.2.10")
+        XCTAssertEqual(masked.variables["dns1"], "192.0.2.53")
+    }
+
     func testLogAppendAndRotationAreRawAndDeterministic() {
         let append = LogTailDiff.update(previous: ["one", "two"], current: ["one", "two", "three"])
         XCTAssertEqual(append.appendedLines, ["three"])
