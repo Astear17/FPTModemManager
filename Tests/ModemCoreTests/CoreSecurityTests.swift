@@ -154,4 +154,53 @@ final class CoreSecurityTests: XCTestCase {
         let html = GBKDecoder.decode(try Data(contentsOf: url))
         XCTAssertEqual(JSVariableParser().parse(html, path: "wirelessSignal.asp").variables["lanhost0_hostname"], "设备-假")
     }
+
+    func testDashboardHistoryRecordsHTTP401InsteadOfNotChecked() {
+        var history = ModemProbeHistory()
+        XCTAssertEqual(history.latestAttempt, .neverChecked)
+        XCTAssertNil(history.lastSuccessfulResponseAt)
+        history.begin()
+        XCTAssertEqual(history.latestAttempt, .checking)
+        let unauthorized = ModemPageProbe(statusCode: 401, receivedAt: Date(timeIntervalSince1970: 1_700_000_100), responseBody: "")
+        history.record(unauthorized)
+        XCTAssertEqual(history.latestAttempt, .http(statusCode: 401, isLoginPage: false))
+        XCTAssertNil(history.lastSuccessfulResponseAt)
+        XCTAssertEqual(history.authentication, .unverified)
+    }
+
+    func testDashboardHistoryRetainsLastSuccessAfterHTTPAndTransportFailures() {
+        let successTime = Date(timeIntervalSince1970: 1_700_000_000)
+        var history = ModemProbeHistory()
+        history.begin()
+        history.record(ModemPageProbe(statusCode: 200, receivedAt: successTime, responseBody: "<script>model_name='fake'</script>"))
+        XCTAssertEqual(history.latestAttempt, .http(statusCode: 200, isLoginPage: false))
+        XCTAssertEqual(history.lastSuccessfulResponseAt, successTime)
+
+        history.begin()
+        history.record(ModemPageProbe(statusCode: 401, receivedAt: successTime.addingTimeInterval(60), responseBody: ""))
+        XCTAssertEqual(history.latestAttempt, .http(statusCode: 401, isLoginPage: false))
+        XCTAssertEqual(history.lastSuccessfulResponseAt, successTime)
+
+        history.begin()
+        history.recordTransportFailure()
+        XCTAssertEqual(history.latestAttempt, .transportFailure)
+        XCTAssertEqual(history.lastSuccessfulResponseAt, successTime)
+    }
+
+    func testStoredCredentialCandidateDoesNotAuthenticateReadOnlyProbe() {
+        var session = SessionState()
+        session.setCredentials(username: "synthetic-user", password: "synthetic-password")
+        XCTAssertNotNil(session.cookieHeader)
+        let request = ModemHTTPRequestFactory.makeRequest(
+            url: URL(string: "https://192.168.1.1/cgi-bin/status_deviceinfo.asp")!,
+            cookieHeader: nil
+        )
+        XCTAssertNil(request.value(forHTTPHeaderField: "Cookie"))
+
+        var history = ModemProbeHistory()
+        history.record(ModemPageProbe(statusCode: 200, receivedAt: Date(timeIntervalSince1970: 1_700_000_000), responseBody: "<html><title>login</title><script src='sha256.js'></script><form name='configform'></form></html>"))
+        XCTAssertEqual(history.latestAttempt, .http(statusCode: 200, isLoginPage: true))
+        XCTAssertNil(history.lastSuccessfulResponseAt)
+        XCTAssertEqual(history.authentication, .unverified)
+    }
 }
