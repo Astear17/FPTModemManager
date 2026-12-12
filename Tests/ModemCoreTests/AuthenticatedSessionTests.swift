@@ -18,9 +18,11 @@ final class AuthenticatedSessionTests: XCTestCase {
     func testNormalFlowRequiresProtectedDeviceEvidence() async throws {
         let fake = FakeTransport([response("reqLogin", 302, "<script>top.location='index.asp'</script>", cookies: ["SESSIONID=fake"]), response("status_deviceinfo.asp", 200, markers)])
         let session = AuthenticatedSession(client: fake)
-        XCTAssertEqual(try await session.login(username: "user", password: "pass"), .normal)
+        let login = try await session.login(username: "user", password: "pass")
+        XCTAssertEqual(login, .normal)
         let protected = try await session.get("status_deviceinfo.asp")
-        XCTAssertTrue(await session.verify(protected))
+        let verified = await session.verify(protected)
+        XCTAssertTrue(verified)
         let status = await session.status
         let paths = await fake.paths
         XCTAssertEqual(status, .authenticated)
@@ -30,7 +32,8 @@ final class AuthenticatedSessionTests: XCTestCase {
     func testActiveUserDoesNotInvokeTakeoverEndpoint() async throws {
         let fake = FakeTransport([response("reqLogin", 401, "<script>location='login_block.asp'</script>")])
         let session = AuthenticatedSession(client: fake)
-        XCTAssertEqual(try await session.login(username: "user", password: "pass"), .activeUserInterstitial)
+        let login = try await session.login(username: "user", password: "pass")
+        XCTAssertEqual(login, .activeUserInterstitial)
         let paths = await fake.paths
         let status = await session.status
         XCTAssertEqual(paths, ["reqLogin"])
