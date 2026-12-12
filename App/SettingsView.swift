@@ -77,7 +77,7 @@ struct SettingsView: View {
         do {
             try credentials.save(username: username, password: password)
             password = ""
-            message = "Credentials saved securely."
+            message = "Credentials saved on this device. Modem authentication remains unverified."
             focusedField = nil
         } catch {
             message = "Could not save credentials securely. Try again."
