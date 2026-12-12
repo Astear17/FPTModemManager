@@ -33,4 +33,9 @@ final class ModemSessionStore: ObservableObject {
         do { let response = try await session.get("status_deviceinfo.asp"); guard await session.verify(response) else { status = await session.status; return }; deviceInfo = DeviceInfoParser.parse(response); lastUpdated = response.receivedAt }
         catch { message = "The modem could not be refreshed." }
     }
+    func loadSnapshot(_ path: String) async -> PageSnapshot? {
+        guard status == .authenticated else { return nil }
+        do { let response = try await session.get(path); guard response.statusCode == 200, !LoginPageDetector.isLoginPage(response.body) else { status = .suspendedForSafety; return nil }; return JSVariableParser().parse(response.body, path: path) }
+        catch { message = "The modem page could not be loaded."; return nil }
+    }
 }
