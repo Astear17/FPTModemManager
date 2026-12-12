@@ -12,7 +12,7 @@ CI uses the runner's default Xcode and uploads the unsigned IPA as an Actions ar
 
 On first launch, the app asks only for the modem username and web login password. Both are stored in the iPhone's Keychain with `WhenUnlockedThisDeviceOnly` accessibility. Settings lets the owner update them. The release package excludes the local credential file.
 
-`Config/modem_password.txt` is ignored by git. CI creates it from the `MODEM_PASSWORD` repository secret when set, or as an empty resource when unset. An IPA built with a nonempty password resource **contains that password**. Use a private repository and private Actions artifacts, and never share that IPA. Never commit the file.
+The app never bundles the modem password. First use asks for the username and password, which are stored only in the iOS Keychain with `WhenUnlockedThisDeviceOnly`. CI does not read `MODEM_PASSWORD` and no build-time credential injection exists. The owner should manually delete any obsolete `MODEM_PASSWORD` repository secret from GitHub repository settings. Historical public IPA artifacts created before this change may require manual deletion; rotate the modem password if it was included in one.
 
 ## TLS trust
 

@@ -3,7 +3,7 @@
 ## Phase 1
 
 - The app and the local `ModemCore` package share one repository. XcodeGen links the package by local path, while `swift test` validates the package independently.
-- `prepare_config.sh` creates an empty ignored password resource when no secret is configured, keeping XcodeGen's resource list deterministic.
+- Credentials are Keychain-only. Build-time credential injection is prohibited for both public and private repositories; the previous password-resource approach is superseded.
 - The build follows the generic iOS device, disabled signing, `Payload/*.app` IPA packaging, and Info.plist validation. It uses the runner's default Xcode.
 - No app transport security exception is added until testing shows one is needed.
 
@@ -17,7 +17,7 @@
 
 ## Phase 2.1 – App readiness
 
-- First launch collects only modem username and password. Both are stored in Keychain; the optional bundled password resource is imported once and never copied to UserDefaults or logs.
+- First launch collects only modem username and password. Both are stored in Keychain with `WhenUnlockedThisDeviceOnly`; no bundled credential resource is imported.
 - Certificate approval is deliberately not part of first-run setup. It is deferred until the owner explicitly runs Diagnostics and iOS system trust has failed. Explicit TOFU approval remains mandatory for an untrusted modem certificate; silently accepting it would weaken the security model.
 - Settings provides credential updates and a host-specific certificate-pin reset. Dashboard, Devices, and Logs remain placeholders; implementing them belongs to later phases.
 - The IPA filename and Actions artifact use `FPT MM`; the iOS bundle display name and executable remain `FPTModemManager`, and the bundle identifier remains unchanged.

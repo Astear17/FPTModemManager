@@ -7,17 +7,17 @@
 
 ## Phase 2
 
-### Implemented, not verified against a real modem
+### Verified by repository/CI design; not verified against a real modem
 
 - Script-only JavaScript assignment parsing, GBK/GB18030 decoding, observed endpoint allowlist, GET-only HTTP client, cookie digest hypothesis, login guard, host-scoped TLS trust, sensitive-key masking, synthetic fixtures, HAR sanitizer, log-tail diff helper, and Diagnostics screen.
-- The Phase 2 implementation passed 13 Swift tests and produced an unsigned IPA in GitHub Actions run 48793451659.
+- The Phase 2 implementation and its read-only safeguards are subject to the latest CI run for the current PR head. Xcode is unavailable on the Windows development host, so local iOS build verification is not possible here.
 - Real modem authentication, cookie behavior, certificate details, and log format remain unverified. Xcode is unavailable on the Windows development host.
 
 ## Phase 2.1 – App readiness
 
 ### Verified in CI; device verification pending
 
-- First launch now asks only for modem username and password. The credentials are stored in Keychain with device-only accessibility. A non-empty bundled password file is imported into Keychain once.
+- First launch asks only for modem username and password. Credentials are stored in Keychain with `WhenUnlockedThisDeviceOnly`; password bundling has been removed from all builds.
 - Settings allows credential updates and reset of the modem-specific TLS certificate pin.
 - Diagnostics is the active testing tab. Dashboard, Devices, and Logs remain explicitly marked Coming Soon; they have not been implemented ahead of their phases.
 - The iOS bundle display name and executable remain `FPTModemManager`; the IPA output is `FPT MM.ipa`, the bundle identifier is `com.astear17.fptmodemmanager`, and deployment target remains iOS 17. The Actions artifact is configured as `FPT MM.ipa`.
