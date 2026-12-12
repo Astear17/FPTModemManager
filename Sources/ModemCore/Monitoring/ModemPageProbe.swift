@@ -21,6 +21,38 @@ public struct ModemPageProbe: Sendable, Equatable {
     public var authentication: ModemAuthenticationState { .unverified }
 }
 
+public enum ModemProbeAttempt: Sendable, Equatable {
+    case neverChecked
+    case checking
+    case http(statusCode: Int, isLoginPage: Bool)
+    case transportFailure
+}
+
+public struct ModemProbeHistory: Sendable, Equatable {
+    public private(set) var latestAttempt: ModemProbeAttempt = .neverChecked
+    public private(set) var lastSuccessfulResponseAt: Date?
+
+    public init() {}
+
+    public mutating func begin() {
+        latestAttempt = .checking
+    }
+
+    public mutating func record(_ probe: ModemPageProbe) {
+        latestAttempt = .http(statusCode: probe.statusCode, isLoginPage: probe.isLoginPage)
+        if probe.isSuccessful {
+            lastSuccessfulResponseAt = probe.receivedAt
+        }
+    }
+
+    public mutating func recordTransportFailure() {
+        latestAttempt = .transportFailure
+    }
+
+    // A read-only page response and locally stored credentials do not verify login.
+    public var authentication: ModemAuthenticationState { .unverified }
+}
+
 public actor ModemPageProbeService {
     private let client: ModemHTTPClient?
     private let fetchProbe: (@Sendable () async throws -> ModemPageProbe)?
