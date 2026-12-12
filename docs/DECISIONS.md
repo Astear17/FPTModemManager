@@ -35,3 +35,9 @@
 - Diagnostics and Dashboard issue only the allowlisted `status_deviceinfo.asp` GET. They do not send login cookies or invoke `LoginGuard`; a persisted local login failure cannot block these probes. Keychain storage is only local configuration, not evidence of modem authentication.
 - HTTP 200 and a returned login page leave authentication unverified. A login page makes the device-info data fetch unsuccessful, without classifying credentials as rejected.
 - `LoginGuard` remains available only for future, explicitly evidenced credential-submission flows. No automatic login attempt is made by Diagnostics.
+
+## Live website reconnaissance
+
+- The user-approved browser session is the source for the 2026-12-12 page inventory. The native catalog exposes observed page names and information groups; every website action in it is disabled until its request and safety behavior are reviewed.
+- The observed login script creates SHA-256 digests for `uid` and `psw` cookies and navigates to `/cgi-bin/reqLogin`. This confirms browser-side construction, but a native authenticated session has not yet been verified. The existing Dashboard and Diagnostics probes remain read-only and unauthenticated.
+- Hidden navigation entries are documented as hidden, without probing their endpoints. No configuration form was submitted during reconnaissance.
