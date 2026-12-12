@@ -33,6 +33,12 @@ struct DashboardView: View {
                         .disabled(isRefreshing)
                 }
 
+                Section("Explore") {
+                    NavigationLink("Modem features") {
+                        ModemFeatureCatalogView()
+                    }
+                }
+
                 Section {
                     Text("This checks only whether the modem's device-info page responds. Stored credentials have not been submitted or verified. Model, WAN, Wi-Fi, and connected devices remain unverified.")
                         .font(.footnote)
