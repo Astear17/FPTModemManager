@@ -3,9 +3,9 @@ import ModemCore
 
 struct DashboardView: View {
     @State private var probeService = ModemPageProbeService()
-    @State private var lastSuccess: ModemPageProbe?
-    @State private var isRefreshing = false
-    @State private var errorMessage: String?
+    @State private var probeHistory = ModemProbeHistory()
+
+    private var isRefreshing: Bool { probeHistory.latestAttempt == .checking }
 
     var body: some View {
         NavigationStack {
@@ -16,19 +16,17 @@ struct DashboardView: View {
                             ProgressView()
                             Text("Checking modem response…")
                         }
-                    } else if lastSuccess != nil {
-                        LabeledContent("Page response", value: "HTTP 200")
                     } else {
-                        LabeledContent("Page response", value: "Not checked")
+                        LabeledContent("Latest page response", value: latestResponseText)
                     }
 
-                    if let lastSuccess {
+                    if let lastSuccess = probeHistory.lastSuccessfulResponseAt {
                         LabeledContent("Last successful response") {
-                            Text(lastSuccess.receivedAt, format: .dateTime.day().month().year().hour().minute())
+                            Text(lastSuccess, format: .dateTime.day().month().year().hour().minute())
                         }
                     }
-                    if let errorMessage {
-                        Text(errorMessage)
+                    if let detail = responseDetail {
+                        Text(detail)
                             .foregroundStyle(.secondary)
                     }
                     Button("Refresh", action: { Task { await refresh() } })
@@ -36,7 +34,7 @@ struct DashboardView: View {
                 }
 
                 Section {
-                    Text("This checks only whether the modem's device-info page responds. Model, WAN, Wi-Fi, connected devices, and login status remain unverified.")
+                    Text("This checks only whether the modem's device-info page responds. Stored credentials have not been submitted or verified. Model, WAN, Wi-Fi, and connected devices remain unverified.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -46,23 +44,37 @@ struct DashboardView: View {
         }
     }
 
+    private var latestResponseText: String {
+        switch probeHistory.latestAttempt {
+        case .neverChecked: return "Not checked"
+        case .checking: return "Checking…"
+        case .http(let statusCode, _): return "HTTP \(statusCode)"
+        case .transportFailure: return "Network or TLS error"
+        }
+    }
+
+    private var responseDetail: String? {
+        switch probeHistory.latestAttempt {
+        case .http(_, true):
+            return "The modem returned a login page. Authentication remains unverified."
+        case .http(let statusCode, false) where statusCode != 200:
+            return "The modem returned HTTP \(statusCode). Authentication remains unverified."
+        case .transportFailure:
+            return "No HTTP response was received. Check the local network and Diagnostics."
+        default:
+            return nil
+        }
+    }
+
     @MainActor
     private func refresh() async {
         guard !isRefreshing else { return }
-        isRefreshing = true
-        defer { isRefreshing = false }
+        probeHistory.begin()
         do {
             let probe = try await probeService.refresh()
-            if probe.isSuccessful {
-                lastSuccess = probe
-                errorMessage = nil
-            } else if probe.isLoginPage {
-                errorMessage = "The modem returned a login page. Authentication remains unverified; the last successful response remains visible."
-            } else {
-                errorMessage = "The modem returned HTTP \(probe.statusCode). The last successful response remains visible."
-            }
+            probeHistory.record(probe)
         } catch {
-            errorMessage = "The modem page could not be reached securely. Check the local network and Diagnostics."
+            probeHistory.recordTransportFailure()
         }
     }
 }
