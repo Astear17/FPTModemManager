@@ -6,7 +6,7 @@ public struct SensitiveKeys: Sendable {
     public func isSensitive(_ key: String) -> Bool {
         let normalized = key.lowercased()
         if extraKeys.contains(normalized) { return true }
-        if ["pwd", "password", "psk", "passphrase", "secret", "token", "orgpwd", "pppoe_pwd", "ddnspwd", "sambapwd", "psw", "cookie", "digest", "uid"].contains(where: normalized.contains) { return true }
+        if ["pwd", "password", "psk", "passphrase", "secret", "token", "authorization", "orgpwd", "pppoe_pwd", "pppoe_name", "ddnspwd", "ddns_name", "sambapwd", "admin_name", "username", "user_name", "sessionid", "cookie", "digest", "uid"].contains(where: normalized.contains) { return true }
         return normalized.contains("key") && (normalized.contains("wifi") || normalized.contains("wireless") || normalized.contains("crypto") || normalized.contains("wlan"))
     }
     public func mask(_ value: String, for key: String) -> String { isSensitive(key) && !value.isEmpty ? "••••••" : value }
