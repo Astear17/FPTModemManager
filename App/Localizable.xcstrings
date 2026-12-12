@@ -1,12 +1,33 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "Coming soon": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Sắp ra mắt" } } } },
+    "Diagnostics": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Chẩn đoán" } } } },
+    "Connection diagnostics": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Chẩn đoán kết nối" } } } },
+    "Modem reachability": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Khả năng kết nối modem" } } } },
+    "TLS trust": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Tin cậy TLS" } } } },
+    "Authentication": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Xác thực" } } } },
+    "Sample page fetch": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Tải thử trang mẫu" } } } },
+    "Check connection and sign in": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Kiểm tra kết nối và đăng nhập" } } } },
+    "Copy redacted diagnostics": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Sao chép chẩn đoán đã ẩn dữ liệu nhạy cảm" } } } },
+    "Modem username": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Tên đăng nhập modem" } } } },
+    "Web login password": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Mật khẩu đăng nhập web" } } } },
+    "Connect to your modem": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Kết nối modem" } } } },
+    "Save credentials": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Lưu thông tin đăng nhập" } } } },
+    "Settings": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Cài đặt" } } } },
+    "Modem credentials": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Thông tin đăng nhập modem" } } } },
+    "Connection security": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Bảo mật kết nối" } } } },
+    "Reset trusted modem certificate": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Đặt lại chứng thư modem đã tin cậy" } } } },
+    "About": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Giới thiệu" } } } },
     "Dashboard": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Tổng quan" } } } },
     "Devices": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị" } } } },
     "Logs": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Nhật ký" } } } },
-    "Settings": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Cài đặt" } } } },
-    "NSLocalNetworkUsageDescription": { "localizations": { "en": { "stringUnit": { "state": "translated", "value": "Connect to your modem on the local network to display its status." } }, "vi": { "stringUnit": { "state": "translated", "value": "Kết nối với modem trong mạng nội bộ để hiển thị trạng thái." } } } }
+    "Not checked": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Chưa kiểm tra" } } } },
+    "Checking…": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Đang kiểm tra…" } } } },
+    "Checking connection…": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Đang kiểm tra kết nối…" } } } },
+    "Confirm one login retry…": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Xác nhận thử đăng nhập lại một lần…" } } } },
+    "Diagnostics copied": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Đã sao chép thông tin chẩn đoán" } } } },
+    "Done": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Xong" } } } },
+    "Coming soon": { "localizations": { "vi": { "stringUnit": { "state": "translated", "value": "Sắp ra mắt" } } } }
   },
   "version": "1.0"
 }

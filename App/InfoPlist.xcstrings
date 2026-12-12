@@ -3,8 +3,18 @@
   "strings": {
     "NSLocalNetworkUsageDescription": {
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Connect to your modem on the local network to display its status." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối với modem trong mạng nội bộ để hiển thị trạng thái." } }
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect to your modem on the local network to display its status."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối với modem trong mạng nội bộ để hiển thị trạng thái."
+          }
+        }
       }
     }
   },

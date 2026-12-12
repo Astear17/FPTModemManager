@@ -1,17 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-bash ./scripts/prepare_config.sh
+python3 scripts/secret_guard.py
 xcodebuild -version
 swift test
 xcodegen generate --spec project.yml
 derived_data="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/FPTModemManagerDerivedData"
 artifact_dir="${ARTIFACT_DIR:-$PWD/artifacts}"
 mkdir -p "$artifact_dir"
-xcodebuild -project FPTModemManager.xcodeproj -scheme FPTModemManager \
-  -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-  -derivedDataPath "$derived_data" CODE_SIGNING_ALLOWED=NO \
-  CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' clean build
+xcodebuild -project FPTModemManager.xcodeproj -scheme FPTModemManager -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$derived_data" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' clean build
 app="$derived_data/Build/Products/Release-iphoneos/FPTModemManager.app"
 plist="$app/Info.plist"
 test -d "$app"
@@ -27,18 +24,32 @@ mkdir -p "$package_dir/Payload"
 ditto "$app" "$package_dir/Payload/FPTModemManager.app"
 (
   cd "$package_dir"
-  /usr/bin/zip -qry "$artifact_dir/FPTModemManager-unsigned.ipa" Payload
+  rm -f "$artifact_dir/FPT MM.ipa"
+  /usr/bin/zip -qry "$artifact_dir/FPT MM.ipa" Payload
 )
-unzip -t "$artifact_dir/FPTModemManager-unsigned.ipa" >/dev/null
+unzip -t "$artifact_dir/FPT MM.ipa" >/dev/null
+if unzip -Z1 "$artifact_dir/FPT MM.ipa" | grep -Eiq '(^|/)modem_password[.]txt$'; then
+  echo 'Credential resource found in packaged IPA' >&2
+  exit 1
+fi
 packaged_app="Payload/FPTModemManager.app"
-unzip -Z1 "$artifact_dir/FPTModemManager-unsigned.ipa" | grep -Fx "$packaged_app/Info.plist" >/dev/null
+unzip -Z1 "$artifact_dir/FPT MM.ipa" | grep -Fx "$packaged_app/Info.plist" >/dev/null
 packaged_plist="$(mktemp)"
 trap 'rm -rf "$package_dir"; rm -f "$packaged_plist"' EXIT
-unzip -p "$artifact_dir/FPTModemManager-unsigned.ipa" "$packaged_app/Info.plist" > "$packaged_plist"
+unzip -p "$artifact_dir/FPT MM.ipa" "$packaged_app/Info.plist" > "$packaged_plist"
 packaged_executable="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$packaged_plist")"
 packaged_type="$(/usr/libexec/PlistBuddy -c 'Print :CFBundlePackageType' "$packaged_plist")"
+packaged_bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$packaged_plist")"
+packaged_minimum_os="$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$packaged_plist")"
+packaged_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleName' "$packaged_plist")"
+packaged_launch_screen="$(/usr/libexec/PlistBuddy -c 'Print :UILaunchStoryboardName' "$packaged_plist")"
 test "$packaged_executable" = FPTModemManager
 test "$packaged_type" = APPL
-echo "Validated packaged Info.plist: CFBundleExecutable=$packaged_executable CFBundlePackageType=$packaged_type"
-shasum -a 256 "$artifact_dir/FPTModemManager-unsigned.ipa" > "$artifact_dir/FPTModemManager-unsigned.ipa.sha256"
-echo "Unsigned IPA: $artifact_dir/FPTModemManager-unsigned.ipa"
+test "$packaged_bundle_id" = com.astear17.fptmodemmanager
+test "$packaged_minimum_os" = 17.0
+test "$packaged_name" = FPTModemManager
+test "$packaged_launch_screen" = LaunchScreen
+unzip -Z1 "$artifact_dir/FPT MM.ipa" | grep -E "^$packaged_app/$packaged_launch_screen[.]storyboardc/" >/dev/null
+echo "Validated packaged Info.plist: executable=$packaged_executable type=$packaged_type bundle=$packaged_bundle_id iOS=$packaged_minimum_os bundle-name=$packaged_name"
+shasum -a 256 "$artifact_dir/FPT MM.ipa" > "$artifact_dir/FPT MM.ipa.sha256"
+echo "Unsigned IPA: $artifact_dir/FPT MM.ipa"

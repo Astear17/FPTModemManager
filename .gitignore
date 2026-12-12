@@ -3,4 +3,5 @@
 DerivedData/
 artifacts/
 Config/modem_password.txt
+Tests/ModemCoreTests/Fixtures/real/
 .DS_Store
