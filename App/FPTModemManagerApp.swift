@@ -26,9 +26,11 @@ private struct RootView: View {
                         .tabItem { Label("Diagnostics", systemImage: "network") }
                     DashboardView(credentials: credentials, session: session)
                         .tabItem { Label("Dashboard", systemImage: "gauge") }
-                    FoundationScreen(title: "Devices", symbol: "laptopcomputer.and.iphone")
+                    DevicesView(session: session)
                         .tabItem { Label("Devices", systemImage: "laptopcomputer.and.iphone") }
-                    FoundationScreen(title: "Logs", symbol: "text.alignleft")
+                    EthernetPortsView(session: session)
+                        .tabItem { Label("Ports", systemImage: "cable.connector") }
+                    LogsView(session: session)
                         .tabItem { Label("Logs", systemImage: "text.alignleft") }
                     SettingsView(credentials: credentials)
                         .tabItem { Label("Settings", systemImage: "gearshape") }
