@@ -1,6 +1,6 @@
 # FPT MM
 
-An independent native iOS app for reading an FPT AX3000HV2 modem over the local network. Phase 2 provides the read-only core, credential setup, Settings, and a native Diagnostics screen. Real modem login and TLS behavior remain unverified.
+An independent native iOS app for reading an FPT AX3000HV2 modem over the local network. The app provides a shared authenticated session, evidence-gated Device Info Dashboard, read-only Devices, Ethernet Ports, Logs, WAN, LAN, Wi-Fi and masked Raw Explorer views. Native authentication and live values remain unverified until tested on the owner's iPhone and modem.
 
 ## Build
 
@@ -20,7 +20,7 @@ Certificate validation is not bypassed. iOS system trust is attempted first. If 
 
 ## Scope and limitations
 
-Dashboard now reports only whether the verified device-info page returned HTTP 200 and when it last did so. Model, WAN, Wi-Fi, Devices, and Logs remain unavailable pending sanitized real modem response evidence. Diagnostics performs only allowlisted GET requests. The Phase 2 login digest (`uid` and `psw` as lowercase SHA-256 hex) is an unverified hypothesis until tested against the real modem. Do not interpret a successful HTTP response alone as proof of authentication.
+Dashboard and the monitoring views use only authenticated, allowlisted GET requests. Authentication requires protected Device Info markers; HTTP status alone is not sufficient. An active-user response never invokes `reqBlockLogin`. Fields absent from a response remain unavailable, and Raw Explorer masks sensitive variables. The `uid` and `psw` lowercase SHA-256 cookie construction remains an unverified hypothesis until tested against the real modem.
 
 ## Layout and device validation
 

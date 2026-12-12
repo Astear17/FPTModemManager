@@ -30,6 +30,14 @@ private struct RootView: View {
                         .tabItem { Label("Devices", systemImage: "laptopcomputer.and.iphone") }
                     EthernetPortsView(session: session)
                         .tabItem { Label("Ports", systemImage: "cable.connector") }
+                    StatusPageView(session: session, title: "WAN", page: "home_wan.asp")
+                        .tabItem { Label("WAN", systemImage: "globe") }
+                    StatusPageView(session: session, title: "LAN", page: "home_lan.asp")
+                        .tabItem { Label("LAN", systemImage: "network") }
+                    StatusPageView(session: session, title: "Wi‑Fi", page: "wifi_basic.asp")
+                        .tabItem { Label("Wi‑Fi", systemImage: "wifi") }
+                    RawExplorerView(session: session)
+                        .tabItem { Label("Raw", systemImage: "list.bullet.rectangle") }
                     LogsView(session: session)
                         .tabItem { Label("Logs", systemImage: "text.alignleft") }
                     SettingsView(credentials: credentials)

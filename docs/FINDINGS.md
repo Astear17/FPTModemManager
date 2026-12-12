@@ -13,6 +13,13 @@
 - The Phase 2 implementation and its read-only safeguards are subject to the latest CI run for the current PR head. Xcode is unavailable on the Windows development host, so local iOS build verification is not possible here.
 - Real modem authentication, cookie behavior, certificate details, and log format remain unverified. Xcode is unavailable on the Windows development host.
 
+## Phase 3 implementation
+
+- CI-verified: shared GET-only transport, safety-aware session state, protected Device Info evidence gate, read-only Dashboard, Devices, Ethernet Ports, Logs, WAN, LAN, Wi-Fi and masked Raw Explorer views, plus synthetic parser/session tests.
+- Browser/HAR evidence: the endpoint names and JavaScript variable names used by these views are limited to the previously documented reconnaissance.
+- Not verified on a real iPhone: native credential acceptance, modem certificate presentation, cookie/session expiry behavior, live field semantics, and polling performance.
+- No modem configuration operation was added; `reqBlockLogin` is not automatically invoked.
+
 ## Phase 2.1 – App readiness
 
 ### Verified in CI; device verification pending
