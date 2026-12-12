@@ -35,7 +35,7 @@ final class ModemSessionStore: ObservableObject {
     }
     func loadSnapshot(_ path: String) async -> PageSnapshot? {
         guard status == .authenticated else { return nil }
-        do { let response = try await session.get(path); guard response.statusCode == 200, !LoginPageDetector.isLoginPage(response.body) else { status = .suspendedForSafety; return nil }; return JSVariableParser().parse(response.body, path: path) }
+        do { let response = try await session.get(path); guard response.statusCode == 200, !LoginPageDetector.isLoginPage(response.body) else { status = .suspendedForSafety; return nil }; return JSVariableParser().parse(response.body, path: path, sensitive: true) }
         catch { message = "The modem page could not be loaded."; return nil }
     }
 }

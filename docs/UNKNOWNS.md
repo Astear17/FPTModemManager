@@ -28,3 +28,8 @@
 ## Engineering handoff
 
 Diagnostics now has an explicit sign-in check with an anonymous baseline. Verify it on the iPhone, including the returned status and whether the protected page contains the observed DOM identifiers in its raw response. The browser inspection verified the rendered page only. No native failure or expiry signature is confirmed. Next, share a validated session with Dashboard and map device status from a sanitized raw response. Devices and Logs still require integration. Release builds exclude the password resource and reject its presence in the archive. Earlier artifact contents and Git history have not been verified.
+## Native monitoring boundary
+
+- Native authentication and the SHA-256 credential-cookie hypothesis still require an owner-controlled iPhone test against the modem.
+- Exact response semantics, field units, session expiry timing, and firmware variation for the read-only pages remain unresolved without sanitized real responses.
+- Raw Explorer masks known sensitive variable names but cannot prove that an unknown firmware variable is non-sensitive; treat unknown fields cautiously.
