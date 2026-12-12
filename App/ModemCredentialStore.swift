@@ -15,14 +15,6 @@ final class ModemCredentialStore: ObservableObject {
     init() {
         username = read(account: usernameAccount) ?? ""
         password = read(account: passwordAccount) ?? ""
-        if password.isEmpty, let bundled = bundledPassword(), !bundled.isEmpty {
-            do {
-                try write(bundled, account: passwordAccount)
-                password = bundled
-            } catch {
-                password = ""
-            }
-        }
     }
 
     var isConfigured: Bool { !username.isEmpty && !password.isEmpty }
@@ -43,13 +35,6 @@ final class ModemCredentialStore: ObservableObject {
         delete(account: passwordAccount)
         username = ""
         password = ""
-    }
-
-    private func bundledPassword() -> String? {
-        guard let url = Bundle.main.url(forResource: "modem_password", withExtension: "txt"),
-              let data = try? Data(contentsOf: url),
-              let value = String(data: data, encoding: .utf8) else { return nil }
-        return value.trimmingCharacters(in: .newlines)
     }
 
     private func read(account: String) -> String? {

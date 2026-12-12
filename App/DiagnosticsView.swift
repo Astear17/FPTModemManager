@@ -16,6 +16,7 @@ private enum DiagnosticStatus {
 }
 
 struct DiagnosticsView: View {
+    @ObservedObject var credentials: ModemCredentialStore
     @State private var client: ModemHTTPClient?
     @State private var tlsTrust: TLSTrust
     @State private var reachability: DiagnosticStatus = .notChecked
@@ -27,7 +28,8 @@ struct DiagnosticsView: View {
     @State private var isRunning = false
     @State private var activeTask: Task<Void, Never>?
 
-    init() {
+    init(credentials: ModemCredentialStore) {
+        self.credentials = credentials
         let trust = TLSTrust(modemHost: "192.168.1.1")
         _tlsTrust = State(initialValue: trust)
         let url = URL(string: "https://192.168.1.1")
@@ -47,6 +49,10 @@ struct DiagnosticsView: View {
                         startDiagnostics()
                     }
                     .disabled(isRunning)
+                    Button("Sign in and check device status") {
+                        startDiagnostics(signIn: true)
+                    }
+                    .disabled(isRunning || !credentials.isConfigured)
                     Button(copied ? "Diagnostics copied" : "Copy redacted diagnostics") { copyDiagnostics() }
                         .disabled(isRunning)
                 }
@@ -79,7 +85,6 @@ struct DiagnosticsView: View {
             .scrollDismissesKeyboard(.interactively)
             .onDisappear {
                 activeTask?.cancel()
-                activeTask = nil
             }
         }
     }
@@ -97,15 +102,15 @@ struct DiagnosticsView: View {
         }
     }
 
-    private func startDiagnostics() {
+    private func startDiagnostics(signIn: Bool = false) {
         guard activeTask == nil else { return }
         activeTask = Task {
-            await runDiagnostics()
+            await runDiagnostics(signIn: signIn)
             activeTask = nil
         }
     }
 
-    private func runDiagnostics() async {
+    private func runDiagnostics(signIn: Bool) async {
         guard !isRunning else { return }
         isRunning = true
         defer { isRunning = false }
@@ -122,11 +127,32 @@ struct DiagnosticsView: View {
             return
         }
         do {
-            let response = try await client.get("status_deviceinfo.asp")
+            var session = SessionState()
+            var anonymousAccessDenied = false
+            if signIn {
+                let baseline = try await client.get("status_deviceinfo.asp")
+                try Task.checkCancellation()
+                anonymousAccessDenied = baseline.statusCode == 401 || LoginPageDetector.isLoginPage(baseline.body)
+                session.setCredentials(username: credentials.username, password: credentials.password)
+                let login = try await client.get("reqLogin", cookieHeader: session.cookieHeader)
+                guard !Task.isCancelled else { return }
+                guard (200..<400).contains(login.statusCode), !LoginPageDetector.isLoginPage(login.body) else {
+                    reachability = .unknown("HTTP " + String(login.statusCode))
+                    tls = .success("TLS accepted")
+                    sampleFetch = .notChecked
+                    message = "Sign-in did not establish a verified session."
+                    return
+                }
+                session.captureSetCookie(login.responseCookies)
+            }
+            let response = try await client.get("status_deviceinfo.asp", cookieHeader: session.cookieHeader)
             guard !Task.isCancelled else { return }
             let probe = ModemPageProbe(statusCode: response.statusCode, receivedAt: response.receivedAt, responseBody: response.body)
-            reachability = .success("HTTP \(probe.statusCode)")
+            reachability = probe.isSuccessful ? .success("HTTP \(probe.statusCode)") : .unknown("HTTP \(probe.statusCode)")
             tls = .success("System trust or pinned modem certificate accepted")
+            if anonymousAccessDenied && DeviceStatusEvidence.matches(response) {
+                authentication = .success("Signed in and received device status")
+            }
             if probe.isSuccessful {
                 sampleFetch = .success("Fetched status_deviceinfo.asp (HTTP 200)")
             } else if probe.isLoginPage {
@@ -144,7 +170,7 @@ struct DiagnosticsView: View {
                 tls = .unknown("Trusted TLS connection unavailable")
             }
             sampleFetch = .failure("Page not fetched")
-            message = "Check the local network and TLS trust. Authentication has not been tested."
+            message = "Check the local network and TLS trust. Authentication remains unverified."
         }
     }
 

@@ -24,3 +24,7 @@
 - Exact HTML response field mappings for the device, client, WAN, LAN, and Wi-Fi screens remain unverified in the native client. The website inventory records visible labels and form names, not secret-bearing response bodies.
 - Four navigation links were hidden in this session: Access/CWMP and Advanced/NAT, QoS, PortBinding. NAT and QoS were visible under Network; CWMP and PortBinding were not inspected.
 - Configuration form request methods, parameters, validation, and side effects need a separate review before enabling native controls. The physical modem was not modified during reconnaissance.
+
+## Engineering handoff
+
+Diagnostics now has an explicit sign-in check with an anonymous baseline. Verify it on the iPhone, including the returned status and whether the protected page contains the observed DOM identifiers in its raw response. The browser inspection verified the rendered page only. No native failure or expiry signature is confirmed. Next, share a validated session with Dashboard and map device status from a sanitized raw response. Devices and Logs still require integration. Release builds exclude the password resource and reject its presence in the archive. Earlier artifact contents and Git history have not been verified.

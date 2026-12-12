@@ -21,8 +21,6 @@ targets:
         excludes: [Info.plist]
       - path: Config/modem.json
         buildPhase: resources
-      - path: Config/modem_password.txt
-        buildPhase: resources
     dependencies:
       - package: ModemCore
     info:
