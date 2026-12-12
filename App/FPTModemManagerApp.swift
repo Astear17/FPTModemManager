@@ -5,16 +5,18 @@ import ModemCore
 @main
 struct FPTModemManagerApp: App {
     @StateObject private var credentials = ModemCredentialStore()
+    @StateObject private var session = ModemSessionStore()
 
     var body: some Scene {
         WindowGroup {
-            RootView(credentials: credentials)
+            RootView(credentials: credentials, session: session)
         }
     }
 }
 
 private struct RootView: View {
     @ObservedObject var credentials: ModemCredentialStore
+    @ObservedObject var session: ModemSessionStore
 
     var body: some View {
         Group {
@@ -22,7 +24,7 @@ private struct RootView: View {
                 TabView {
                     DiagnosticsView(credentials: credentials)
                         .tabItem { Label("Diagnostics", systemImage: "network") }
-                    DashboardView()
+                    DashboardView(credentials: credentials, session: session)
                         .tabItem { Label("Dashboard", systemImage: "gauge") }
                     FoundationScreen(title: "Devices", symbol: "laptopcomputer.and.iphone")
                         .tabItem { Label("Devices", systemImage: "laptopcomputer.and.iphone") }

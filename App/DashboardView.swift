@@ -2,85 +2,43 @@ import SwiftUI
 import ModemCore
 
 struct DashboardView: View {
-    @State private var probeService = ModemPageProbeService()
-    @State private var probeHistory = ModemProbeHistory()
-
-    private var isRefreshing: Bool { probeHistory.latestAttempt == .checking }
-
+    @ObservedObject var credentials: ModemCredentialStore
+    @ObservedObject var session: ModemSessionStore
+    @State private var refreshing = false
     var body: some View {
         NavigationStack {
             Form {
-                Section("Local modem") {
-                    if isRefreshing {
-                        HStack {
-                            ProgressView()
-                            Text("Checking modem response…")
-                        }
-                    } else {
-                        LabeledContent("Latest page response", value: latestResponseText)
-                    }
-
-                    if let lastSuccess = probeHistory.lastSuccessfulResponseAt {
-                        LabeledContent("Last successful response") {
-                            Text(lastSuccess, format: .dateTime.day().month().year().hour().minute())
-                        }
-                    }
-                    if let detail = responseDetail {
-                        Text(detail)
-                            .foregroundStyle(.secondary)
-                    }
-                    Button("Refresh", action: { Task { await refresh() } })
-                        .disabled(isRefreshing)
+                Section("Authenticated modem") {
+                    LabeledContent("Session", value: session.status.label)
+                    if refreshing { ProgressView("Refreshing…") }
+                    if let date = session.lastUpdated { LabeledContent("Last updated", value: date.formatted(date: .abbreviated, time: .shortened)) }
+                    if !session.message.isEmpty { Text(session.message).foregroundStyle(.secondary) }
+                    Button(session.status == .authenticated ? "Refresh" : "Sign in and refresh") { Task { await refresh() } }.disabled(refreshing || !credentials.isConfigured)
                 }
-
-                Section("Explore") {
-                    NavigationLink("Modem features") {
-                        ModemFeatureCatalogView()
+                if let info = session.deviceInfo {
+                    Section("Device Info") {
+                        if let value = info.model { LabeledContent("Model", value: value) }
+                        if let value = info.serialNumber { LabeledContent("Serial", value: value) }
+                        if let value = info.gponSerial { LabeledContent("GPON", value: value) }
+                        if let value = info.uptime { LabeledContent("Uptime", value: value) }
+                        if let value = info.cpuUsage { LabeledContent("CPU", value: value) }
                     }
                 }
-
-                Section {
-                    Text("This checks only whether the modem's device-info page responds. Stored credentials have not been submitted or verified. Model, WAN, Wi-Fi, and connected devices remain unverified.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                Section("Scope") { Text("Only verified, read-only Device Info data is shown. Other categories remain unavailable until their response formats are established.").font(.footnote).foregroundStyle(.secondary) }
+                Section("Explore") { NavigationLink("Modem features") { ModemFeatureCatalogView() } }
             }
             .navigationTitle("Dashboard")
             .task { await refresh() }
         }
     }
-
-    private var latestResponseText: String {
-        switch probeHistory.latestAttempt {
-        case .neverChecked: return "Not checked"
-        case .checking: return "Checking…"
-        case .http(let statusCode, _): return "HTTP \(statusCode)"
-        case .transportFailure: return "Network or TLS error"
-        }
+    @MainActor private func refresh() async {
+        guard !refreshing else { return }; refreshing = true; defer { refreshing = false }
+        if session.status == .authenticated { await session.refresh() } else { await session.signIn(username: credentials.username, password: credentials.password) }
     }
+}
 
-    private var responseDetail: String? {
-        switch probeHistory.latestAttempt {
-        case .http(_, true):
-            return "The modem returned a login page. Authentication remains unverified."
-        case .http(let statusCode, false) where statusCode != 200:
-            return "The modem returned HTTP \(statusCode). Authentication remains unverified."
-        case .transportFailure:
-            return "No HTTP response was received. Check the local network and Diagnostics."
-        default:
-            return nil
-        }
-    }
-
-    @MainActor
-    private func refresh() async {
-        guard !isRefreshing else { return }
-        probeHistory.begin()
-        do {
-            let probe = try await probeService.refresh()
-            probeHistory.record(probe)
-        } catch {
-            probeHistory.recordTransportFailure()
-        }
+private extension SessionStatus {
+    var label: String {
+        switch self { case .signedOut: "Signed out"; case .verifying: "Verifying"; case .authenticated: "Authenticated"; case .unverified(let reason): "Unverified: \(reason)"; case .suspendedForSafety: "Suspended for safety" }
     }
 }
