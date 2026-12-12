@@ -22,6 +22,8 @@ Certificate validation is not bypassed. iOS system trust is attempted first. If 
 
 Dashboard and the monitoring views use only authenticated, allowlisted GET requests. Authentication requires protected Device Info markers; HTTP status alone is not sufficient. An active-user response never invokes `reqBlockLogin`. Fields absent from a response remain unavailable, and Raw Explorer masks sensitive variables. The `uid` and `psw` lowercase SHA-256 cookie construction remains an unverified hypothesis until tested against the real modem.
 
+If a protected request returns HTTP 401 or fails Device Info verification, the shared session enters a recoverable reauthentication state. An explicit “Sign in and refresh” starts a fresh login attempt; it is not permanently blocked by a previous request failure. Diagnostics uses a separate temporary session and does not mutate the Overview session.
+
 ## Layout and device validation
 
 Credential forms use native SwiftUI `Form` and `NavigationStack` containers, keyboard dismissal and a Done control, with no fixed device dimensions or aspect ratio. The app targets iPhone. The reported 4:3 rendering and keyboard sizing still need visual confirmation on a real iPhone; no device was accessed during this repository work.

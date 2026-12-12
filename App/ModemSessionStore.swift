@@ -24,18 +24,18 @@ final class ModemSessionStore: ObservableObject {
             let result = try await session.login(username: username, password: password)
             if case .activeUserInterstitial = result { status = await session.status; message = "Another administrator is active. No takeover was attempted."; return }
             let protected = try await session.get("status_deviceinfo.asp")
-            guard await session.verify(protected) else { status = await session.status; message = "Protected Device Info markers were not verified."; return }
+            guard await session.verify(protected) else { status = await session.status; message = "Protected Device Info markers were not verified; retry is available."; return }
             deviceInfo = DeviceInfoParser.parse(protected); lastUpdated = protected.receivedAt; status = .authenticated
-        } catch { status = await session.status; if status == .verifying { status = .unverified("Network, TLS, or modem response error") }; message = "No credentials or cookie values are displayed." }
+        } catch { status = await session.status; if status == .verifying { status = .unverified("Network, TLS, or modem response error") }; message = "No credentials or cookie values are displayed. Retry is available." }
     }
     func refresh() async {
         guard status == .authenticated else { return }
         do { let response = try await session.get("status_deviceinfo.asp"); guard await session.verify(response) else { status = await session.status; return }; deviceInfo = DeviceInfoParser.parse(response); lastUpdated = response.receivedAt }
-        catch { message = "The modem could not be refreshed." }
+        catch { status = await session.status; message = "The modem could not be refreshed. Reauthentication is available." }
     }
     func loadSnapshot(_ path: String) async -> PageSnapshot? {
         guard status == .authenticated else { return nil }
-        do { let response = try await session.get(path); guard response.statusCode == 200, !LoginPageDetector.isLoginPage(response.body) else { status = .suspendedForSafety; return nil }; return JSVariableParser().parse(response.body, path: path, sensitive: true) }
+        do { let response = try await session.get(path); guard response.statusCode == 200, !LoginPageDetector.isLoginPage(response.body) else { status = await session.status; return nil }; return JSVariableParser().parse(response.body, path: path, sensitive: true) }
         catch { message = "The modem page could not be loaded."; return nil }
     }
 }
