@@ -5,8 +5,10 @@ public struct EthernetPort: Sendable, Equatable, Identifiable { public let id: I
 
 public enum ReadOnlyPageParser {
     public static func devices(_ page: PageSnapshot) -> [ConnectedDevice] {
-        page.indexedRows(prefix: "entry", fields: ["_hostname", "_ip", "_mac", "_interfacetype", "_80211v", "_expireday", "_expiretime"], countHint: "lease_num").enumerated().compactMap { index, row in
-            guard !row.isEmpty else { return nil }; return ConnectedDevice(id: row["_mac"] ?? "entry\(index)", hostname: row["_hostname"], ip: row["_ip"], mac: row["_mac"], interfaceType: row["_interfacetype"], expiry: [row["_expireday"], row["_expiretime"]].compactMap { $0 }.joined(separator: " "))
+        let count = min(Int(page.variables["lease_num"] ?? "0") ?? 0, 512)
+        return (0..<count).compactMap { index in
+            let row: [String: String] = ["hostname", "ip", "mac", "interfacetype", "80211v", "expireday", "expiretime"].reduce(into: [:]) { result, field in if let value = page.variables["entry\(index)_\(field)"] { result[field] = value } }
+            guard !row.isEmpty else { return nil }; return ConnectedDevice(id: row["mac"] ?? "entry\(index)", hostname: row["hostname"], ip: row["ip"], mac: row["mac"], interfaceType: row["interfacetype"], expiry: [row["expireday"], row["expiretime"]].compactMap { $0 }.joined(separator: " "))
         }
     }
     public static func ethernet(_ page: PageSnapshot) -> [EthernetPort] { (1...4).map { i in EthernetPort(id: i, status: page.variables["port\(i)_status"], bitrate: page.variables["port\(i)_current_bitrate"], txPackets: page.variables["eth\(i)_txpkts"], rxPackets: page.variables["eth\(i)_rxpkts"], txCRC: page.variables["eth\(i)_txcrc"], rxCRC: page.variables["eth\(i)_rxcrc"]) } }
